@@ -1,0 +1,17 @@
+{
+  "types": ["Neutral", "Grove", "Tide", "Ember", "Frost", "Gale", "Venom", "Stone", "Spirit"],
+  "beats": {
+    "Grove": ["Tide"],
+    "Tide": ["Ember"],
+    "Ember": ["Frost", "Grove"],
+    "Frost": ["Gale"],
+    "Gale": ["Grove", "Venom"],
+    "Venom": ["Grove"],
+    "Stone": ["Ember", "Gale"],
+    "Spirit": ["Spirit"]
+  },
+  "colors": {
+    "Neutral": "#b8a88a", "Grove": "#5fa04e", "Tide": "#4a86c8", "Ember": "#e0703a",
+    "Frost": "#8fd3e8", "Gale": "#c9d98f", "Venom": "#9a5fb5", "Stone": "#a08060", "Spirit": "#7a6fd0"
+  }
+}

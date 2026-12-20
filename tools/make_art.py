@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""Generates the placeholder pixel art for Wildreach.
+
+Every PNG here is a stand-in. A pixel artist can overwrite any file in
+assets/ with the same size and name and the game picks it up unchanged.
+
+Run: python3 tools/make_art.py   (from the project root)
+"""
+import os
+import random
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+OUT = os.path.join(ROOT, "assets")
+
+
+def hexc(h, a=255):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def from_ascii(rows, pal):
+    h = len(rows)
+    w = max(len(r) for r in rows)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row.ljust(w, ".")):
+            if ch != "." and ch in pal:
+                img.putpixel((x, y), pal[ch])
+    return img
+
+
+def save(img, *path):
+    p = os.path.join(OUT, *path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    img.save(p)
+
+
+# ---------------------------------------------------------------- creatures
+# o outline, a base, b shade, c highlight, x accent, y accent 2, k eye, w eye shine
+CREATURES = {
+    "mossling": (["#2d4a22", "#6fb04e", "#4f8a3a", "#a6d873", "#e88fb0", "#f4e8a0"], [
+        "................",
+        ".......oo.......",
+        "......oxxo......",
+        ".......oo.......",
+        ".....oooooo.....",
+        "....occaaaao....",
+        "...occaaaaaao...",
+        "...ocaaaaaaao...",
+        "..oaakwaaakwao..",
+        "..oaakkaaakkao..",
+        "..oaaaaaaaaaao..",
+        "..obaaayyaaabo..",
+        "...obbaaaabbo...",
+        "....obbbbbbo....",
+        ".....oooooo.....",
+        "................",
+    ]),
+    "puddlefin": (["#1f3a5c", "#5a9ad8", "#3f74b0", "#a8d4f4", "#f4f0e0", "#e8c060"], [
+        "................",
+        "........o.......",
+        ".......oao......",
+        "......oaaao.....",
+        ".....oaaaaao....",
+        "....occaaaaao...",
+        "...occaaaaaaao..",
+        "...oaakwaaakwo..",
+        "..ooaakkaaakko..",
+        ".oaoaaaaaaaaao..",
+        "oaaoaaaxxxaaao..",
+        ".oaobaaaaaaabo..",
+        "..ooobbbbbbbo...",
+        ".....obo.obo....",
+        "......o...o.....",
+        "................",
+    ]),
+    "cindertail": (["#4a1e10", "#e8803e", "#c05a28", "#f8c070", "#f8e060", "#f04020"], [
+        "................",
+        "..o.....o.......",
+        ".oao...oao......",
+        ".oaaoooaao...yy.",
+        ".oaaaaaaao..yxy.",
+        "oaacaaaaaao.yxxy",
+        "oacaaaaaaao.oxy.",
+        "oakwaaakwao.oxo.",
+        "oakkaaakkaoooo..",
+        "oaaaayaaaaaao...",
+        ".oaaayyaaaaao...",
+        ".obaaaaaaabo....",
+        "..obbbbbbbbo....",
+        "..obo.obo.o.....",
+        "...o...o........",
+        "................",
+    ]),
+    "brookit": (["#1c3550", "#6aa8c8", "#4a80a8", "#c0e4f0", "#f4f0e0", "#8a6a4a"], [
+        "................",
+        "...o......o.....",
+        "..oao....oao....",
+        "..oaao..oaao....",
+        "..oaaaooaaao....",
+        ".oaccaaaaaaao...",
+        ".oacaaaaaaaao...",
+        ".oakwaaaakwao...",
+        ".oakkaaaakkao...",
+        ".oaaaaxxaaaao...",
+        "..oaaaaaaaao.oo.",
+        "..obaaaaaabooaao",
+        "..obbbbbbbbbaao.",
+        "...obo..obooo...",
+        "....o....o......",
+        "................",
+    ]),
+    "pebblot": (["#33281e", "#a08868", "#7a6448", "#c8b490", "#5a8a4a", "#f4f0e0"], [
+        "................",
+        "................",
+        "......xx........",
+        ".....xxoooo.....",
+        "....oocccaao....",
+        "...occaaaaaao...",
+        "..ocaaaaaaaaao..",
+        "..oaakwaaakwao..",
+        ".oaaakkaaakkaao.",
+        ".oaaaaaaaaaaaao.",
+        ".obaabaaaaabaao.",
+        ".obbaaaaaaaabbo.",
+        "..obbbbbbbbbbo..",
+        "...oooooooooo...",
+        "................",
+        "................",
+    ]),
+    "featherwisp": (["#3a4020", "#d8e098", "#a8b068", "#f8f8d8", "#e8a040", "#f4f0e0"], [
+        "................",
+        "......ooo.......",
+        ".....occao......",
+        "....occaaao.....",
+        "....oakwaaao....",
+        "....oakkaxxxo...",
+        "..oooaaaaaoo....",
+        ".obbaoaaaaao....",
+        "obbbaaaaaaaaoo..",
+        ".obbaaaaaaaabbo.",
+        "..ooaaaaaaabbbbo",
+        "....obaaaabboo..",
+        ".....obbbbo.....",
+        "......oxox......",
+        "......o..o......",
+        "................",
+    ]),
+    "mirewig": (["#2a1a36", "#9a68b8", "#704890", "#c8a0e0", "#a0d040", "#f4f0e0"], [
+        "................",
+        "................",
+        "..........ooo...",
+        ".........oaaao..",
+        "........oakwkao.",
+        "........oaaaaao.",
+        ".......oaaxxao..",
+        "......oaaaaao...",
+        ".....oaaaao.....",
+        "....oaacao......",
+        "...oaaaao.......",
+        "..oacaaaoooo....",
+        "..oaaaaaaaaaoo..",
+        "...obbbxbbxbbbo.",
+        "....ooooooooo...",
+        "................",
+    ]),
+    "glimmoth": (["#1e1a40", "#8a80e0", "#6058b8", "#d0c8ff", "#f8f0a0", "#f4f0e0"], [
+        "................",
+        "...o........o...",
+        "....o......o....",
+        ".oooooo..oooooo.",
+        "oyccaaao.oaaaccyo"[:16],
+        "oyaaaaaooaaaaayo"[:16],
+        "oyaaaaoaaoaaaayo",
+        ".oaaaoakwkoaaao.",
+        ".oaaaoakkkoaaao.",
+        "..obbboaaaobbbo.",
+        "..obbbbobobbbbo.",
+        "...obbbobobbbo..",
+        "....ooooooooo...",
+        "................",
+        "................",
+        "................",
+    ]),
+    "thornback": (["#2a2a18", "#8a7040", "#6a5430", "#5a9040", "#e8d0a0", "#f4f0e0"], [
+        "................",
+        "....c.c.c.c.....",
+        "...cocococoo....",
+        "..cooccooccco...",
+        ".coccaccaccaoc..",
+        ".occaaaaaaaaco..",
+        "ocaaaaaaaaaaaco.",
+        "oaaaaaaaaxxxxxo.",
+        "oaaaaaaaxxkwxxxo",
+        "obaaaaaaxxkkxxo.",
+        "obbaaaaaxxxxxxoo",
+        ".obbbbbbbxxxxo..",
+        "..obo.obo.ooo...",
+        "...o...o........",
+        "................",
+        "................",
+    ]),
+    "oakhorn": (["#2a2214", "#7a5a38", "#5a4028", "#5aa040", "#a8d870", "#f4f0e0"], [
+        ".oo..........oo.",
+        "oxxo........oxxo",
+        ".oxoo......ooxo.",
+        "..oxxo....oxxo..",
+        "...oxxoooooxo...",
+        "....oaaaaaaao...",
+        "...oaccaaaaaao..",
+        "...oacaaaaaaao..",
+        "...oakwaaaakwo..",
+        "...oakkaaaakko..",
+        "..ooaaaayyaaaoo.",
+        ".oaoaaaaaaaaaoao",
+        ".oaobaaaaaaaboao",
+        "..oobbbbbbbbboo.",
+        "...obbo..obbo...",
+        "....oo....oo....",
+    ]),
+}
+
+
+def make_creatures():
+    for cid, (cols, rows) in CREATURES.items():
+        o, a, b, c, x, y = cols
+        pal = {
+            "o": hexc(o), "a": hexc(a), "b": hexc(b), "c": hexc(c),
+            "x": hexc(x), "y": hexc(y),
+            "k": hexc("#1a1420"), "w": hexc("#ffffff"),
+        }
+        img = from_ascii([r[:16].ljust(16, ".") for r in rows], pal)
+        save(img, "creatures", cid + ".png")  # 16x16 overworld / icon
+        save(img.resize((64, 64), Image.NEAREST), "creatures", cid + "_battle.png")
+
+
+# ---------------------------------------------------------------- tiles
+TILE_ORDER = [
+    "grass", "path", "tallgrass", "tree", "water", "flowers", "roof", "wall",
+    "door", "fence", "floor", "inwall", "sign", "rug", "counter", "bridge",
+]
+
+
+def noise_tile(base, dots, seed, density=0.18):
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), hexc(base))
+    for yy in range(16):
+        for xx in range(16):
+            if rnd.random() < density:
+                img.putpixel((xx, yy), hexc(rnd.choice(dots)))
+    return img
+
+
+def make_tiles():
+    tiles = {}
+    tiles["grass"] = noise_tile("#7cb85a", ["#6aa64c", "#8cc868"], 1)
+    tiles["path"] = noise_tile("#d8b884", ["#c8a470", "#e4c898"], 2)
+    tg = tiles["grass"].copy()
+    for bx in (1, 5, 9, 13):
+        for by in (3, 10):
+            for i in range(5):
+                tg.putpixel((bx + (i % 2), by + 4 - i), hexc("#3f7a2e" if i < 2 else "#559a3a"))
+                tg.putpixel((bx + 2, by + 4 - i // 2), hexc("#4a8a34"))
+    tiles["tallgrass"] = tg
+    tree = tiles["grass"].copy()
+    canopy = ["....oooooooo....", "..ooaaaaaacaoo..", ".oaaaacaaaaacao.", ".oaacaaaaaaaaao.",
+              "oaaaaaaacaaaaaao", "oabaaaaaaaaabaao", "oaabaaacaaaaaabo", ".obbaaaaaaabbbo.",
+              ".obbbbaaabbbbbo.", "..oobbbbbbbboo..", "....oootttoo....", "......otto......",
+              "......otto......", ".....ottto......", "....ooootoo.....", "................"]
+    tree.alpha_composite(from_ascii(canopy, {"o": hexc("#24401c"), "a": hexc("#4e9a3e"), "b": hexc("#3a7a30"),
+                                             "c": hexc("#78c058"), "t": hexc("#7a5434")}))
+    tiles["tree"] = tree
+    water = Image.new("RGBA", (16, 16), hexc("#4a90c8"))
+    for (wx, wy) in [(2, 3), (9, 6), (4, 11), (11, 13)]:
+        for i in range(4):
+            water.putpixel((wx + i, wy), hexc("#9ad0f0"))
+    tiles["water"] = water
+    fl = tiles["grass"].copy()
+    rnd = random.Random(7)
+    for _ in range(6):
+        fx, fy = rnd.randint(1, 13), rnd.randint(1, 13)
+        col = rnd.choice(["#f4e060", "#f090b0", "#ffffff", "#b0a0f0"])
+        for dx, dy in [(0, 1), (1, 0), (2, 1), (1, 2)]:
+            fl.putpixel((fx + dx, fy + dy), hexc(col))
+        fl.putpixel((fx + 1, fy + 1), hexc("#e08030"))
+    tiles["flowers"] = fl
+    roof = Image.new("RGBA", (16, 16), hexc("#b0503c"))
+    for yy in range(16):
+        for xx in range(16):
+            if yy % 4 == 3:
+                roof.putpixel((xx, yy), hexc("#7a3428"))
+            elif (xx + (yy // 4) * 4) % 8 == 0:
+                roof.putpixel((xx, yy), hexc("#8a3c2e"))
+            elif yy % 4 == 0:
+                roof.putpixel((xx, yy), hexc("#c86a50"))
+    tiles["roof"] = roof
+    wall = Image.new("RGBA", (16, 16), hexc("#e8d4a8"))
+    for yy in range(16):
+        for xx in range(16):
+            if xx in (0, 15) or yy == 15:
+                wall.putpixel((xx, yy), hexc("#8a6a44"))
+    for yy in range(5, 11):
+        for xx in range(5, 11):
+            wall.putpixel((xx, yy), hexc("#6a9ac8") if 5 < xx < 10 and 5 < yy < 10 else hexc("#8a6a44"))
+    tiles["wall"] = wall
+    door = wall.copy()
+    for yy in range(4, 16):
+        for xx in range(4, 12):
+            door.putpixel((xx, yy), hexc("#7a5030") if xx not in (4, 11) else hexc("#4a3020"))
+    door.putpixel((9, 10), hexc("#f0d060"))
+    tiles["door"] = door
+    fence = tiles["grass"].copy()
+    for xx in range(16):
+        fence.putpixel((xx, 6), hexc("#a07848"))
+        fence.putpixel((xx, 10), hexc("#a07848"))
+    for px in (2, 13):
+        for yy in range(3, 14):
+            fence.putpixel((px, yy), hexc("#7a5430"))
+            fence.putpixel((px + 1, yy), hexc("#a07848"))
+    tiles["fence"] = fence
+    floor = Image.new("RGBA", (16, 16), hexc("#c89a64"))
+    for yy in range(16):
+        for xx in range(16):
+            if yy % 4 == 0:
+                floor.putpixel((xx, yy), hexc("#a87a4a"))
+            elif (xx + (yy // 4) * 6) % 12 == 0:
+                floor.putpixel((xx, yy), hexc("#a87a4a"))
+    tiles["floor"] = floor
+    inwall = Image.new("RGBA", (16, 16), hexc("#8a6a8a"))
+    for xx in range(16):
+        inwall.putpixel((xx, 12), hexc("#5a445a"))
+        for yy in range(13, 16):
+            inwall.putpixel((xx, yy), hexc("#6a4a34"))
+    tiles["inwall"] = inwall
+    sign = tiles["grass"].copy()
+    sign.alpha_composite(from_ascii(["................", "................", "..oooooooooooo..",
+                                     "..owwwwwwwwwwo..", "..owttttttttwo..", "..owwwwwwwwwwo..",
+                                     "..owttttttwwwo..", "..owwwwwwwwwwo..", "..oooooooooooo..",
+                                     ".......oo.......", ".......oo.......", ".......oo.......",
+                                     "......oooo......"],
+                                    {"o": hexc("#5a3a20"), "w": hexc("#c8a070"), "t": hexc("#7a5434")}), (0, 0))
+    tiles["sign"] = sign
+    rug = floor.copy()
+    for yy in range(2, 14):
+        for xx in range(2, 14):
+            edge = xx in (2, 13) or yy in (2, 13)
+            rug.putpixel((xx, yy), hexc("#e0c060") if edge else hexc("#5a8a4a"))
+    tiles["rug"] = rug
+    counter = floor.copy()
+    for yy in range(3, 16):
+        for xx in range(16):
+            counter.putpixel((xx, yy), hexc("#7a5030") if yy > 5 else hexc("#a87040"))
+    tiles["counter"] = counter
+    bridge = tiles["water"].copy()
+    for yy in range(16):
+        for xx in range(1, 15):
+            bridge.putpixel((xx, yy), hexc("#b08050") if yy % 4 else hexc("#7a5430"))
+    tiles["bridge"] = bridge
+
+    sheet = Image.new("RGBA", (16 * len(TILE_ORDER), 16))
+    for i, name in enumerate(TILE_ORDER):
+        sheet.paste(tiles[name], (i * 16, 0))
+    save(sheet, "tiles", "overworld.png")
+
+
+# ---------------------------------------------------------------- characters
+PERSON_DOWN = [
+    "......hhhh......",
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "....hssssssh....",
+    "....skwsskws....",
+    "....ssssssss....",
+    ".....ssmmss.....",
+    "......ssss......",
+    "....cccccccc....",
+    "...scccccccs....",
+    "...sccxxxccs....",
+    "....cccccccc....",
+    "....pppppppp....",
+    "....pp....pp....",
+    "....ff....ff....",
+    "................",
+]
+PERSON_UP = [
+    "......hhhh......",
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "....hhhhhhhh....",
+    "....hhhhhhhh....",
+    "....shhhhhhs....",
+    ".....ssssss.....",
+    "......ssss......",
+    "....cccccccc....",
+    "...scccccccs....",
+    "...scccccccs....",
+    "....cccccccc....",
+    "....pppppppp....",
+    "....pp....pp....",
+    "....ff....ff....",
+    "................",
+]
+PERSON_SIDE = [
+    "......hhhh......",
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "....hhhhssss....",
+    "....hhhssskw....",
+    "....hhssssss....",
+    ".....sssssm.....",
+    "......ssss......",
+    ".....cccccc.....",
+    ".....cccccc.....",
+    ".....cscccc.....",
+    ".....cccccc.....",
+    ".....pppppp.....",
+    ".....pp..pp.....",
+    ".....ff..ff.....",
+    "................",
+]
+
+
+def walk_frame(rows):
+    r = list(rows)
+    r[13] = r[13].replace("pp....pp", "pp...pp.").replace("pp..pp", ".pppp.")
+    r[14] = r[14].replace("ff....ff", "ff....f.").replace("ff..ff", ".ffff.")
+    return r
+
+
+PEOPLE = {
+    "player": {"h": "#5a3420", "s": "#f0c8a0", "c": "#3a7ab8", "x": "#f0d060", "p": "#4a4a6a", "f": "#3a2a20"},
+    "elder": {"h": "#d8d8d0", "s": "#e8b890", "c": "#4a8a3a", "x": "#e0c060", "p": "#5a4030", "f": "#3a2a20"},
+    "healer": {"h": "#e890a8", "s": "#f0c8a0", "c": "#f4f0e8", "x": "#e05060", "p": "#d0c0b0", "f": "#7a5a40"},
+    "villager": {"h": "#2a2420", "s": "#c89870", "c": "#c07a40", "x": "#f0e0a0", "p": "#5a5a40", "f": "#3a2a20"},
+    "leader": {"h": "#2a4a24", "s": "#e0b088", "c": "#2e5a28", "x": "#d0b040", "p": "#3a3020", "f": "#2a1e14"},
+    "kid": {"h": "#c87a30", "s": "#f4d0a8", "c": "#e05a5a", "x": "#ffffff", "p": "#3a5a8a", "f": "#3a2a20"},
+}
+
+
+def make_people():
+    for name, cols in PEOPLE.items():
+        pal = {k: hexc(v) for k, v in cols.items()}
+        pal["k"] = hexc("#1a1420")
+        pal["w"] = hexc("#ffffff")
+        pal["m"] = hexc("#c07060")
+        # sheet: rows = down, up, left, right ; cols = 2 frames
+        sheet = Image.new("RGBA", (32, 64))
+        for ri, rows in enumerate([PERSON_DOWN, PERSON_UP, PERSON_SIDE]):
+            for fi, fr in enumerate([rows, walk_frame(rows)]):
+                img = from_ascii(fr, pal)
+                if ri == 2:
+                    sheet.paste(img.transpose(Image.FLIP_LEFT_RIGHT), (fi * 16, 32))  # left
+                    sheet.paste(img, (fi * 16, 48))  # right
+                else:
+                    sheet.paste(img, (fi * 16, ri * 16))
+        save(sheet, "chars", name + ".png")
+
+
+# ---------------------------------------------------------------- ui
+def make_ui():
+    net = from_ascii([
+        "......oooo......",
+        "....oowxwxoo....",
+        "...owxwxwxwxo...",
+        "..oxwxwxwxwxwo..",
+        "..owxwxwxwxwxo..",
+        ".oxwxwxwxwxwxwo.",
+        ".owxwxwxwxwxwxo.",
+        ".oxwxwxwxwxwxwo.",
+        "..owxwxwxwxwxo..",
+        "..oxwxwxwxwxwo..",
+        "...owxwxwxwxo...",
+        "....oowxwxoo....",
+        "......oooo......",
+        ".......tt.......",
+        ".......tt.......",
+        ".......tt.......",
+    ], {"o": hexc("#6a4a2a"), "w": hexc("#f0e8d0"), "x": hexc("#c8b890"), "t": hexc("#8a6a44")})
+    save(net, "ui", "net.png")
+    sigil = from_ascii([
+        "......oooo......",
+        "....ooyyyyoo....",
+        "...oyyggggyyo...",
+        "..oyggggggggyo..",
+        "..oygglgglggyo..",
+        ".oygglllllggyo..",
+        ".oyggglllgggyo..",
+        ".oygggglggggyo..",
+        "..oyggglgggyo...",
+        "...oyyggggyyo...",
+        "....ooyyyyoo....",
+        "......oooo......",
+    ], {"o": hexc("#5a4010"), "y": hexc("#e8c050"), "g": hexc("#4e9a3e"), "l": hexc("#a6d873")})
+    save(sigil, "ui", "sigil_grove.png")
+
+
+if __name__ == "__main__":
+    make_creatures()
+    make_tiles()
+    make_people()
+    make_ui()
+    print("art written to", os.path.abspath(OUT))

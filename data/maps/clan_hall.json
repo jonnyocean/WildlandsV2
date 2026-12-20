@@ -1,0 +1,62 @@
+{
+ "name": "Grove clan hall",
+ "outdoor": false,
+ "tiles": [
+  "##############",
+  "#____________#",
+  "#____rrrr____#",
+  "#____rrrr____#",
+  "#____rrrr____#",
+  "#____rrrr____#",
+  "#____________#",
+  "#____________#",
+  "#____________#",
+  "######D#######"
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "to": "hollowmere",
+   "tx": 23,
+   "ty": 5,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "rowan",
+   "sprite": "leader",
+   "x": 6,
+   "y": 2,
+   "facing": "down",
+   "action": "leader",
+   "dialog": [
+    "I am Rowan, leader of the Grove clan."
+   ],
+   "trial": [
+    "A tamer who wants my sigil must first prove they can work with the wild.",
+    "Net three wild creatures on Route 1, then come back to me."
+   ],
+   "challenge": [
+    "Three wild creatures trust you already. Good.",
+    "Then let the forest decide. Show me your bond!"
+   ],
+   "after": [
+    "You carry the Grove sigil now. Wear it with care.",
+    "The flooded road north will drain by spring. Saltreach awaits you then."
+   ]
+  },
+  {
+   "id": "clan1",
+   "sprite": "villager",
+   "x": 2,
+   "y": 6,
+   "facing": "right",
+   "dialog": [
+    "Rowan's Oakhorn is the guardian of our forest.",
+    "Grove creatures hate fire and strong winds. Just saying."
+   ]
+  }
+ ]
+}

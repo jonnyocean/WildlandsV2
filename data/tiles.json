@@ -1,0 +1,18 @@
+{
+ ".": "grass",
+ ",": "path",
+ "\"": "tallgrass",
+ "T": "tree",
+ "~": "water",
+ "*": "flowers",
+ "R": "roof",
+ "W": "wall",
+ "D": "door",
+ "F": "fence",
+ "S": "sign",
+ "_": "floor",
+ "#": "inwall",
+ "r": "rug",
+ "C": "counter",
+ "=": "bridge"
+}

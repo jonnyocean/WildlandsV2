@@ -1,0 +1,37 @@
+{
+ "name": "Healer's hut",
+ "outdoor": false,
+ "tiles": [
+  "##########",
+  "#__CCCC__#",
+  "#________#",
+  "#________#",
+  "#__rr____#",
+  "#________#",
+  "#________#",
+  "####D#####"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "hollowmere",
+   "tx": 22,
+   "ty": 12,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "healer",
+   "sprite": "healer",
+   "x": 4,
+   "y": 0,
+   "facing": "down",
+   "action": "heal",
+   "dialog": [
+    "Welcome to the healer's hut! Let me see your team."
+   ]
+  }
+ ]
+}

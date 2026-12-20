@@ -1,0 +1,38 @@
+{
+ "name": "Your home",
+ "outdoor": false,
+ "tiles": [
+  "##########",
+  "#________#",
+  "#_rr_____#",
+  "#_rr_____#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "####D#####"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "hollowmere",
+   "tx": 5,
+   "ty": 5,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "mom",
+   "sprite": "healer",
+   "x": 6,
+   "y": 2,
+   "facing": "down",
+   "action": "heal_home",
+   "dialog": [
+    "Morning, sleepyhead! Elder Bramwell was asking for you.",
+    "Rest here any time you need to. I'll patch up your creatures."
+   ]
+  }
+ ]
+}

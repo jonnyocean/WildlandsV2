@@ -1,0 +1,19 @@
+{
+  "bump":        {"name": "Bump",        "type": "Neutral", "power": 35, "cost": 0, "desc": "A clumsy tackle. Builds Focus."},
+  "nibble":      {"name": "Nibble",      "type": "Neutral", "power": 30, "cost": 0, "desc": "A quick bite. Builds Focus."},
+  "leaf_flick":  {"name": "Leaf Flick",  "type": "Grove",   "power": 40, "cost": 0, "desc": "Flicks a sharp leaf. Builds Focus."},
+  "bramble_lash":{"name": "Bramble Lash","type": "Grove",   "power": 80, "cost": 2, "desc": "Whips thorny vines."},
+  "root_slam":   {"name": "Root Slam",   "type": "Grove",   "power": 110,"cost": 3, "desc": "Roots burst from the ground."},
+  "splash_jab":  {"name": "Splash Jab",  "type": "Tide",    "power": 40, "cost": 0, "desc": "A jet of water. Builds Focus."},
+  "riptide":     {"name": "Riptide",     "type": "Tide",    "power": 85, "cost": 2, "desc": "A crashing swirl of water."},
+  "spark_nip":   {"name": "Spark Nip",   "type": "Ember",   "power": 40, "cost": 0, "desc": "A hot little bite. Builds Focus."},
+  "flare_tail":  {"name": "Flare Tail",  "type": "Ember",   "power": 85, "cost": 2, "desc": "Swings a blazing tail."},
+  "pebble_toss": {"name": "Pebble Toss", "type": "Stone",   "power": 40, "cost": 0, "desc": "Throws a pebble. Builds Focus."},
+  "boulder_roll":{"name": "Boulder Roll","type": "Stone",   "power": 90, "cost": 3, "desc": "Rolls into the foe like a boulder."},
+  "gust_peck":   {"name": "Gust Peck",   "type": "Gale",    "power": 40, "cost": 0, "desc": "Pecks on a gust. Builds Focus."},
+  "cyclone":     {"name": "Cyclone",     "type": "Gale",    "power": 80, "cost": 2, "desc": "A spinning wind blast."},
+  "bog_spit":    {"name": "Bog Spit",    "type": "Venom",   "power": 40, "cost": 0, "desc": "Spits murky goo. Builds Focus."},
+  "toxic_fang":  {"name": "Toxic Fang",  "type": "Venom",   "power": 80, "cost": 2, "desc": "A venomous bite."},
+  "glimmer":     {"name": "Glimmer",     "type": "Spirit",  "power": 40, "cost": 0, "desc": "A flash of eerie light. Builds Focus."},
+  "soul_flare":  {"name": "Soul Flare",  "type": "Spirit",  "power": 85, "cost": 2, "desc": "A burst of spirit fire."}
+}

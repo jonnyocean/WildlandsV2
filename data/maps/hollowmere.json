@@ -1,0 +1,142 @@
+{
+ "name": "Hollowmere",
+ "music": "hollowmere",
+ "outdoor": true,
+ "tiles": [
+  "TTTTTTTTTTTTTT,,TTTTTTTTTTTTTT",
+  "T*...........,,.............*T",
+  "T..RRRRR.....,,.....RRRRRRR..T",
+  "T..RRRRR.....,,.....RRRRRRR..T",
+  "T..WWDWW.....,,.....WWWDWWW..T",
+  "T....,.......,,........,.....T",
+  "T....,,,,,,,,,,,,,,,,,,,.....T",
+  "T.*.........S,,..........*...T",
+  "T............,,..............T",
+  "T..FFFF......,,.....RRRRR....T",
+  "T..F**F......,,.....RRRRR....T",
+  "T..F**F...,,,,,,,,..WWDWW....T",
+  "T..FFFF...,......,....,......T",
+  "T.........,..~~~.,,,,,,......T",
+  "T....*....,..~~~.............T",
+  "T.........,,,,,,,,,......*...T",
+  "T*.....................*.....T",
+  "T......TT........TT..........T",
+  "T.....TTTT......TTTT.........T",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+ ],
+ "warps": [
+  {
+   "x": 14,
+   "y": 0,
+   "to": "route1",
+   "tx": 19,
+   "ty": 22,
+   "facing": "up",
+   "require": "has_starter",
+   "deny": [
+    "Whoa, stop! The tall grass is full of wild creatures.",
+    "Go see Elder Bramwell by the square first."
+   ]
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "to": "route1",
+   "tx": 20,
+   "ty": 22,
+   "facing": "up",
+   "require": "has_starter",
+   "deny": [
+    "Whoa, stop! The tall grass is full of wild creatures.",
+    "Go see Elder Bramwell by the square first."
+   ]
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "to": "home",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
+  },
+  {
+   "x": 23,
+   "y": 4,
+   "to": "clan_hall",
+   "tx": 6,
+   "ty": 8,
+   "facing": "up"
+  },
+  {
+   "x": 22,
+   "y": 11,
+   "to": "healer_hut",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
+  }
+ ],
+ "signs": [
+  {
+   "x": 12,
+   "y": 7,
+   "text": [
+    "HOLLOWMERE",
+    "Home of the Grove clan.",
+    "North: Route 1. Tall grass ahead!"
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "elder",
+   "sprite": "elder",
+   "x": 8,
+   "y": 7,
+   "facing": "down",
+   "action": "starter",
+   "dialog": [
+    "Ah, you're up! Every young tamer in Hollowmere starts with a partner.",
+    "Choose wisely. They'll walk beside you for a long time."
+   ],
+   "after": [
+    "Take care of your partner, and the wild ones will come to trust you.",
+    "When you feel ready, the Grove clan hall is on the east side."
+   ]
+  },
+  {
+   "id": "kid",
+   "sprite": "kid",
+   "x": 14,
+   "y": 1,
+   "facing": "down",
+   "hide_if": "has_starter",
+   "dialog": [
+    "Whoa, stop! The tall grass is full of wild creatures.",
+    "Go see Elder Bramwell first. He's by the square."
+   ]
+  },
+  {
+   "id": "villager1",
+   "sprite": "villager",
+   "x": 18,
+   "y": 13,
+   "facing": "left",
+   "dialog": [
+    "Weaken a wild creature first, then throw a net.",
+    "Tap right when the ring is smallest. Perfect throws almost never miss!"
+   ]
+  },
+  {
+   "id": "villager2",
+   "sprite": "villager",
+   "x": 4,
+   "y": 15,
+   "facing": "right",
+   "dialog": [
+    "At dusk, little lights drift over Route 1.",
+    "My grandma says they're Glimmoths. Spirit creatures only come out at night."
+   ]
+  }
+ ]
+}
