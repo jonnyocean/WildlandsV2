@@ -1,17 +1,20 @@
 {
-  "types": ["Neutral", "Grove", "Tide", "Ember", "Frost", "Gale", "Venom", "Stone", "Spirit"],
+  "types": ["Neutral", "Fire", "Water", "Earth", "Wind", "Lightning", "Ice", "Nature", "Shadow", "Light", "Arcane"],
   "beats": {
-    "Grove": ["Tide"],
-    "Tide": ["Ember"],
-    "Ember": ["Frost", "Grove"],
-    "Frost": ["Gale"],
-    "Gale": ["Grove", "Venom"],
-    "Venom": ["Grove"],
-    "Stone": ["Ember", "Gale"],
-    "Spirit": ["Spirit"]
+    "Fire": ["Nature", "Ice"],
+    "Water": ["Fire", "Earth"],
+    "Earth": ["Lightning", "Fire"],
+    "Wind": ["Nature", "Shadow"],
+    "Lightning": ["Water", "Wind"],
+    "Ice": ["Wind", "Earth"],
+    "Nature": ["Water", "Earth"],
+    "Shadow": ["Arcane"],
+    "Light": ["Shadow"],
+    "Arcane": ["Light"]
   },
   "colors": {
-    "Neutral": "#b8a88a", "Grove": "#5fa04e", "Tide": "#4a86c8", "Ember": "#e0703a",
-    "Frost": "#8fd3e8", "Gale": "#c9d98f", "Venom": "#9a5fb5", "Stone": "#a08060", "Spirit": "#7a6fd0"
-  }
+    "Neutral": "#b8a88a", "Fire": "#e0703a", "Water": "#4a86c8", "Earth": "#a07c50", "Wind": "#9cc8a8",
+    "Lightning": "#e8c030", "Ice": "#8fd3e8", "Nature": "#5fa04e", "Shadow": "#5a4a7a", "Light": "#f0d890", "Arcane": "#b060c8"
+  },
+  "weather_boost": {"rain": {"Water": 1.3, "Fire": 0.8, "Lightning": 1.1}, "night": {"Shadow": 1.2}}
 }

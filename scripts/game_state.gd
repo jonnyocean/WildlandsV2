@@ -16,6 +16,8 @@ var map_id := "home"
 var pos := Vector2i(4, 4)
 var facing := "down"
 var minutes := 8 * 60      # time of day, 0..1439
+var weather := "clear"     # "clear" or "rain"
+var steps := 0
 
 
 func reset() -> void:
@@ -30,6 +32,8 @@ func reset() -> void:
 	pos = Vector2i(4, 4)
 	facing = "down"
 	minutes = 8 * 60
+	weather = "clear"
+	steps = 0
 
 
 func flag(name: String) -> bool:
@@ -43,6 +47,27 @@ func set_flag(name: String, value: bool = true) -> void:
 func is_night() -> bool:
 	var h := minutes / 60
 	return h >= 19 or h < 5
+
+
+## Conditions that change battles and which creatures appear.
+func conditions(outdoor: bool) -> Array:
+	var c: Array = []
+	if outdoor and weather == "rain":
+		c.append("rain")
+	if is_night():
+		c.append("night")
+	return c
+
+
+func party_has_type(t: String) -> Creature:
+	for c in party:
+		if c.has_type(t):
+			return c
+	return null
+
+
+func tamed_count() -> int:
+	return caught.size()
 
 
 func clock_text() -> String:
@@ -77,7 +102,7 @@ func to_dict() -> Dictionary:
 		"box": box.map(func(c): return c.to_dict()),
 		"nets": nets, "flags": flags, "seen": seen, "caught": caught,
 		"caught_count": caught_count, "map": map_id, "x": pos.x, "y": pos.y,
-		"facing": facing, "minutes": minutes,
+		"facing": facing, "minutes": minutes, "weather": weather, "steps": steps,
 	}
 
 
@@ -94,6 +119,9 @@ func from_dict(d: Dictionary, game_data: Node) -> void:
 	pos = Vector2i(int(d.get("x", 4)), int(d.get("y", 4)))
 	facing = d.get("facing", "down")
 	minutes = int(d.get("minutes", 480))
+	weather = d.get("weather", "clear")
+	steps = int(d.get("steps", 0))
+	# first-playable saves used the Grove clan's flags; they carry over as is
 
 
 func save_game() -> bool:

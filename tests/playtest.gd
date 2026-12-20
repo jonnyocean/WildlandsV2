@@ -109,9 +109,7 @@ func _run() -> void:
 	await tap("ui_accept")
 	await clear_dialogue()
 	await shot("starter_choice")
-	await tap("ui_down")
-	await tap("ui_down")
-	await tap("ui_accept")      # Cindertail
+	await tap("ui_accept")      # Mossling (Nature, can sniff out the hidden hollow)
 	await clear_dialogue()
 	say("party: %s" % [gs.party.map(func(c): return c.species)])
 	await walk("right", 5)
@@ -130,6 +128,14 @@ func _run() -> void:
 		if gs.map_id != "route1":
 			say("lost a battle, back to route for the test")
 			main.overworld.load_map("route1", Vector2i(8, 21), "up")
+		if battles == 2 and gs.weather != "rain":
+			gs.weather = "rain"
+			main.overworld._update_hud()
+			main.overworld._clear_roamers()
+			for i in 6:
+				main.overworld._spawn_roamer(true)
+			await wait(0.5)
+			await shot("rain")
 		await walk("up" if guard % 2 == 0 else "down", 1)
 		var b := battle()
 		if b:
@@ -144,10 +150,34 @@ func _run() -> void:
 	await tap("menu")
 	await wait(0.3)
 	await shot("menu")
+	await tap("ui_right")
 	await tap("ui_accept")       # save
 	await wait(0.2)
 	await tap("menu")
 	say("save exists: %s" % gs.has_save())
+	# hidden hollow: needs a Nature creature in the party
+	main.overworld.load_map("route1", Vector2i(1, 14), "left")
+	await wait(0.4)
+	await tap("ui_accept")
+	await clear_dialogue()
+	say("hollow open: %s" % gs.flag("hollow_open"))
+	await walk("left", 1)
+	await wait(0.8)
+	say("now on %s" % gs.map_id)
+	await shot("hollow")
+	await tap("menu")
+	await wait(0.2)
+	await tap("ui_accept")       # Field journal
+	await wait(0.3)
+	await shot("journal")
+	await tap("ui_accept")       # close
+	await wait(0.2)
+	# research center
+	main.overworld.load_map("research_center", Vector2i(4, 3), "up")
+	await wait(0.4)
+	await tap("ui_accept")
+	await clear_dialogue()
+	await shot("research")
 	# leader: jump ahead to the clan hall with a trained team
 	await wait(0.3)
 	for c in gs.party:
@@ -175,6 +205,7 @@ func _fight(b: BattleScene, n: int) -> void:
 	await wait(2.6)
 	await shot("battle_%d" % n)
 	var turns := 0
+	var taming_turn := 0
 	while is_instance_valid(b) and battle() and turns < 30:
 		turns += 1
 		var e: Creature = b.engine.current(1)
@@ -188,6 +219,19 @@ func _fight(b: BattleScene, n: int) -> void:
 			break
 		if b._forced_switch:
 			await tap("ui_accept")
+			continue
+		if b.text.text.begins_with("How will you approach"):
+			taming_turn += 1
+			if taming_turn == 1:
+				await shot("taming")
+			var nav: Array = [[], ["ui_down"], ["ui_down", "ui_down"], ["ui_right"], []][taming_turn % 5]
+			for k in nav:
+				await tap(k)
+			await tap("ui_accept")
+			await wait(0.3)
+			while battle() and b.menu_box.get_child_count() == 0:
+				await tap("ui_accept")
+				await wait(0.15)
 			continue
 		if want_net:
 			await tap("ui_right")

@@ -1,0 +1,16 @@
+{
+  "aggressive": {"stats": {"atk": 1.1, "def": 0.95}, "hint": "It's snarling and pacing.",
+                 "taming": {"food": [15, 0], "play": [5, 10], "wait": [0, 15], "strength": [35, 0], "soothe": [5, 10]}},
+  "timid":      {"stats": {"spd": 1.1, "atk": 0.95}, "hint": "It's trembling, eyes darting around.",
+                 "taming": {"food": [20, 0], "play": [5, 15], "wait": [30, 0], "strength": [0, 40], "soothe": [25, 0]}},
+  "playful":    {"stats": {"spd": 1.05, "int": 1.05}, "hint": "Its tail is wagging even in the net.",
+                 "taming": {"food": [20, 0], "play": [35, 0], "wait": [0, 10], "strength": [5, 10], "soothe": [10, 0]}},
+  "stubborn":   {"stats": {"def": 1.1, "spd": 0.95}, "hint": "It's sitting very still, glaring at you.",
+                 "taming": {"food": [10, 0], "play": [0, 10], "wait": [25, 0], "strength": [20, 5], "soothe": [5, 5]}},
+  "loyal":      {"stats": {"hp": 1.05}, "hint": "It's watching you closely, head tilted.",
+                 "taming": {"food": [20, 0], "play": [15, 0], "wait": [15, 0], "strength": [10, 5], "soothe": [30, 0]}, "loyalty_gain": 1.5},
+  "curious":    {"stats": {"int": 1.1}, "hint": "It keeps sniffing at your bag.",
+                 "taming": {"food": [35, 0], "play": [15, 0], "wait": [10, 5], "strength": [0, 20], "soothe": [10, 0]}},
+  "lazy":       {"stats": {"def": 1.05, "spd": 0.9}, "hint": "It yawns. It doesn't seem bothered at all.",
+                 "taming": {"food": [30, 0], "play": [0, 10], "wait": [20, 0], "strength": [5, 15], "soothe": [15, 0]}}
+}

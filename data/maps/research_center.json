@@ -1,0 +1,49 @@
+{
+ "name": "Research center",
+ "outdoor": false,
+ "tiles": [
+  "##LLL##LLL##",
+  "#__________#",
+  "#__CCCC____#",
+  "#__________#",
+  "#________rr#",
+  "#________rr#",
+  "#__________#",
+  "####D#######"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "hollowmere",
+   "tx": 24,
+   "ty": 17,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "researcher",
+   "sprite": "researcher",
+   "x": 4,
+   "y": 1,
+   "facing": "down",
+   "action": "research",
+   "dialog": [
+    "Welcome to the Verdant Vale research center! I'm Professor Hazel.",
+    "Every creature you see or tame goes into your field journal. Open it from your menu."
+   ]
+  },
+  {
+   "id": "assistant",
+   "sprite": "villager",
+   "x": 9,
+   "y": 3,
+   "facing": "left",
+   "dialog": [
+    "Old survey notes mention a hidden hollow on the west edge of Route 1.",
+    "They say a creature with a good nose, a Nature one, can sniff out the way in."
+   ]
+  }
+ ]
+}

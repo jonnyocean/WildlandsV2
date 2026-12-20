@@ -20,9 +20,14 @@ var is_wild := true
 var can_run := true
 var over := false
 var participants: Dictionary = {}  # player party indices that fought the current enemy
+var conditions: Array = []          # e.g. ["rain", "night"]: boosts some affinities
 
 
-func _init(game_data: Node, player_party: Array, enemy_party: Array, wild: bool, seed_value: int = -1) -> void:
+func _init(game_data: Node, player_party: Array, enemy_party: Array, wild: bool, seed_value: int = -1,
+		battle_conditions: Array = [], first_strike: bool = false) -> void:
+	conditions = battle_conditions
+	if first_strike:
+		focus = [START_FOCUS + 1, 0]
 	data = game_data
 	parties = [player_party, enemy_party]
 	is_wild = wild
@@ -54,12 +59,14 @@ func can_use(side: int, move_id: String) -> bool:
 	return focus[side] >= int(data.moves[move_id].cost)
 
 
-## Damage before randomness is applied as a range; roll in [0.85, 1.0].
+## Damage for one hit; roll is the random factor in [0.85, 1.0].
+## Focus-costing moves draw on Intelligence as well as Attack.
 func calc_damage(attacker: Creature, defender: Creature, move_id: String, roll: float) -> int:
 	var m: Dictionary = data.moves[move_id]
-	var base: float = ((2.0 * attacker.level / 5.0 + 2.0) * float(m.power) * attacker.atk() / max(1, defender.defense())) / 50.0 + 2.0
-	var stab := 1.25 if m.type == attacker.type_name() else 1.0
-	var mult: float = stab * data.type_multiplier(m.type, defender.type_name()) * roll
+	var power_stat: float = attacker.atk() if int(m.cost) == 0 else (attacker.atk() + attacker.intel()) / 2.0
+	var base: float = ((2.0 * attacker.level / 5.0 + 2.0) * float(m.power) * power_stat / max(1, defender.defense())) / 50.0 + 2.0
+	var stab := 1.25 if attacker.has_type(m.type) else 1.0
+	var mult: float = stab * data.type_multiplier(m.type, defender.types()) * data.condition_boost(m.type, conditions) * roll
 	return max(1, int(base * mult))
 
 
@@ -79,8 +86,8 @@ func choose_enemy_move() -> String:
 		if not can_use(1, mv):
 			continue
 		var m: Dictionary = data.moves[mv]
-		var score: float = float(m.power) * data.type_multiplier(m.type, foe.type_name())
-		if m.type == me.type_name():
+		var score: float = float(m.power) * data.type_multiplier(m.type, foe.types())
+		if me.has_type(m.type):
 			score *= 1.25
 		score *= rng.randf_range(0.8, 1.2)
 		if score > best_score:
@@ -156,7 +163,7 @@ func _do_net(quality: float, ev: Array) -> bool:
 	ev.append({"t": "text", "s": "You threw a net!"})
 	if rng.randf() < chance:
 		ev.append({"t": "caught"})
-		ev.append({"t": "text", "s": "Gotcha! %s was caught!" % target.display_name()})
+		ev.append({"t": "text", "s": "Got it! %s is caught in the net!" % target.display_name()})
 		ev.append({"t": "end", "result": "caught"})
 		over = true
 		return true
@@ -169,6 +176,9 @@ func _do_move(side: int, move_id: String, ev: Array) -> void:
 	var target := current(1 - side)
 	var m: Dictionary = data.moves[move_id]
 	var who := ("Wild " if side == 1 and is_wild else ("Foe's " if side == 1 else "")) + user.display_name()
+	if side == 0 and user.loyalty < 25 and rng.randf() < 0.2:
+		ev.append({"t": "text", "s": "%s doesn't trust you yet and ignored the order..." % user.display_name()})
+		return
 	ev.append({"t": "text", "s": "%s used %s!" % [who, m.name]})
 	var cost := int(m.cost)
 	if cost == 0:
@@ -177,9 +187,15 @@ func _do_move(side: int, move_id: String, ev: Array) -> void:
 		focus[side] -= cost
 	ev.append({"t": "focus", "side": side, "value": focus[side]})
 	var dmg := calc_damage(user, target, move_id, rng.randf_range(0.85, 1.0))
+	var endured := false
+	if side == 1 and dmg >= target.hp and target.hp > 1 and target.loyalty >= 70 and rng.randf() < 0.15:
+		dmg = target.hp - 1
+		endured = true
 	target.hp = max(0, target.hp - dmg)
 	ev.append({"t": "hp", "side": 1 - side, "hp": target.hp, "max": target.max_hp()})
-	var mult: float = data.type_multiplier(m.type, target.type_name())
+	if endured:
+		ev.append({"t": "text", "s": "%s held on for you!" % target.display_name()})
+	var mult: float = data.type_multiplier(m.type, target.types())
 	if mult > 1.0:
 		ev.append({"t": "text", "s": "It's super effective!"})
 	elif mult < 1.0:

@@ -17,9 +17,9 @@
   "T..F**F...,,,,,,,,..WWDWW....T",
   "T..FFFF...,......,....,......T",
   "T.........,..~~~.,,,,,,......T",
-  "T....*....,..~~~.............T",
-  "T.........,,,,,,,,,......*...T",
-  "T*.....................*.....T",
+  "T....*....,..~~~......RRRRR..T",
+  "T.........,,,,,,,,,...RRRRR..T",
+  "T*....................WWDWW..T",
   "T......TT........TT..........T",
   "T.....TTTT......TTTT.........T",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
@@ -74,6 +74,14 @@
    "tx": 4,
    "ty": 6,
    "facing": "up"
+  },
+  {
+   "x": 24,
+   "y": 16,
+   "to": "research_center",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
   }
  ],
  "signs": [
@@ -81,9 +89,9 @@
    "x": 12,
    "y": 7,
    "text": [
-    "HOLLOWMERE",
-    "Home of the Grove clan.",
-    "North: Route 1. Tall grass ahead!"
+    "HOLLOWMERE, Verdant Vale",
+    "Home of the Thornweave clan.",
+    "North: Route 1.  South-east: Research center."
    ]
   }
  ],
@@ -101,7 +109,8 @@
    ],
    "after": [
     "Take care of your partner, and the wild ones will come to trust you.",
-    "When you feel ready, the Grove clan hall is on the east side."
+    "The research center to the south-east tracks every creature in the Vale. Pay them a visit.",
+    "When you feel ready, the Thornweave clan hall is on the east side."
    ]
   },
   {
@@ -124,7 +133,8 @@
    "facing": "left",
    "dialog": [
     "Weaken a wild creature first, then throw a net.",
-    "Tap right when the ring is smallest. Perfect throws almost never miss!"
+    "The net only holds it, though. You still have to win its trust!",
+    "Timid ones like you to be patient. Bold ones respect a strong stance."
    ]
   },
   {
@@ -134,8 +144,19 @@
    "y": 15,
    "facing": "right",
    "dialog": [
-    "At dusk, little lights drift over Route 1.",
-    "My grandma says they're Glimmoths. Spirit creatures only come out at night."
+    "Creatures wander Route 1 in the open now. Walk up behind one and you get the first move.",
+    "When it storms, a little blue critter crackling with sparks comes out. Only in the rain!"
+   ]
+  },
+  {
+   "id": "kid2",
+   "sprite": "kid",
+   "x": 20,
+   "y": 17,
+   "facing": "left",
+   "dialog": [
+    "I saw a Thornback chase off a Brookit yesterday!",
+    "The big ones hunt the little ones. Nature is wild."
    ]
   }
  ]

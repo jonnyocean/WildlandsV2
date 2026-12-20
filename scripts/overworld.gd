@@ -12,6 +12,8 @@ var map: Dictionary = {}
 var map_size := Vector2i.ZERO
 var tile_names: Array = []      # [y][x] tile name
 var npcs: Dictionary = {}       # Vector2i -> {"def": Dictionary, "sprite": Sprite2D}
+var roamers: Array = []         # wandering wild creatures, see _spawn_roamer
+var rain: RainLayer
 
 var layer: TileMapLayer
 var player: Sprite2D
@@ -48,6 +50,11 @@ func _ready() -> void:
 	tint = CanvasModulate.new()
 	add_child(tint)
 	_build_hud()
+	rain = RainLayer.new()
+	rain.size = Vector2(480, 270)
+	rain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(rain)
+	hud.move_child(rain, 0)
 
 
 func _build_tileset() -> TileSet:
@@ -117,7 +124,11 @@ func load_map(id: String, at: Vector2i, face: String) -> void:
 			row_names.append(tname)
 			layer.set_cell(Vector2i(x, y), 0, Vector2i(GameData.tiles.order.find(tname), 0))
 		tile_names.append(row_names)
+	_apply_secrets()
 	_spawn_npcs()
+	_clear_roamers()
+	for i in map.get("roamers", {}).get("count", 0):
+		_spawn_roamer(true)
 	_set_camera_limits()
 	_place_player(at, face)
 	_update_tint()
@@ -180,7 +191,7 @@ func tile_at(p: Vector2i) -> String:
 
 
 func walkable(p: Vector2i) -> bool:
-	if npcs.has(p):
+	if npcs.has(p) or _roamer_at(p) != null:
 		return false
 	if _warp_at(p).size() > 0:
 		return true
@@ -206,6 +217,11 @@ func _process(delta: float) -> void:
 		if GameState.minutes % 10 == 0:
 			_update_tint()
 			_update_hud()
+		if GameState.minutes % 60 == 0:
+			_roll_weather()
+	_tick_roamers(delta)
+	if busy:
+		return
 	if moving:
 		return
 	var dir := ""
@@ -247,6 +263,10 @@ func _try_step(dir: String) -> void:
 		await Dialogue.say(warp.get("deny", ["You can't go that way yet."]))
 		busy = false
 		return
+	var roamer: Variant = _roamer_at(target)
+	if roamer != null:
+		await _roamer_battle(roamer, true)
+		return
 	if not walkable(target):
 		return
 	moving = true
@@ -260,6 +280,10 @@ func _try_step(dir: String) -> void:
 	GameState.facing = facing
 	player.frame = DIR_ROW[dir] * 2
 	moving = false
+	GameState.steps += 1
+	if GameState.steps % 60 == 0:
+		for c in GameState.party:
+			c.add_loyalty(1)
 	if warp.size() > 0:
 		await _do_warp(warp)
 	elif tile_at(pos) == "tallgrass":
@@ -309,6 +333,10 @@ func _update_tint() -> void:
 
 func _update_hud() -> void:
 	var icon := "night" if GameState.is_night() else "day"
+	var outdoor: bool = map.get("outdoor", false)
+	if outdoor and GameState.weather == "rain":
+		icon += ", rain"
+	rain.visible = outdoor and GameState.weather == "rain"
 	hud_label.text = "%s   %s (%s)   Nets: %d" % [map.get("name", ""), GameState.clock_text(), icon, GameState.nets]
 
 
@@ -331,6 +359,12 @@ func _interact() -> void:
 		await _talk(npcs[front])
 		busy = false
 		return
+	for sec in map.get("secrets", []):
+		if int(sec.x) == front.x and int(sec.y) == front.y and not GameState.flag(sec.flag):
+			busy = true
+			await _try_secret(sec)
+			busy = false
+			return
 	for s in map.get("signs", []):
 		if int(s.x) == front.x and int(s.y) == front.y:
 			busy = true
@@ -361,6 +395,8 @@ func _talk(entry: Dictionary) -> void:
 			_update_hud()
 		"leader":
 			await _leader(d)
+		"research":
+			await _research(d)
 		_:
 			await Dialogue.say(d.dialog)
 
@@ -371,10 +407,12 @@ func _starter(d: Dictionary) -> void:
 		return
 	await Dialogue.say(d.dialog)
 	var options := ["mossling", "puddlefin", "cindertail"]
-	var labels := options.map(func(s): return "%s (%s)" % [GameData.creatures[s].name, GameData.creatures[s].type])
+	var labels := options.map(func(s): return "%s (%s)" % [GameData.creatures[s].name, "/".join(GameData.creatures[s].types)])
 	var pick: int = await Dialogue.choose("Which partner will you choose?", labels)
 	var c := Creature.create(GameData, options[pick], 5)
-	c.bond = 5
+	c.loyalty = 70
+	c.personality = "loyal"
+	c.potential = 4
 	GameState.add_creature(c)
 	GameState.set_flag("has_starter")
 	GameState.nets = max(GameState.nets, 5)
@@ -393,20 +431,23 @@ func _leader(d: Dictionary) -> void:
 	await Dialogue.say(d.dialog)
 	if GameState.caught_count < 3:
 		var lines: Array = d.trial.duplicate()
-		lines.append("(Wild creatures netted: %d of 3)" % GameState.caught_count)
+		lines.append("(Wild creatures tamed: %d of 3)" % GameState.caught_count)
 		await Dialogue.say(lines)
 		return
 	await Dialogue.say(d.challenge)
 	var team := [Creature.create(GameData, "thornback", 6), Creature.create(GameData, "mossling", 7),
 		Creature.create(GameData, "oakhorn", 8)]
-	var result: String = await main.start_battle(team, false, {"title": "Clan leader Rowan wants to battle!"})
+	for c in team:
+		c.loyalty = 80
+	var result: String = await main.start_battle(team, false, {"title": "Clan leader Rowan wants to battle!",
+		"conditions": GameState.conditions(false)})
 	if result == "win":
 		GameState.set_flag("beat_rowan")
 		for c in GameState.party:
-			c.bond += 3
+			c.add_loyalty(5)
 		await Dialogue.say(["...The forest has spoken. You and your team move as one.",
-			"Take this. The Grove sigil is yours.",
-			"You received the GROVE SIGIL!",
+			"Take this. The Thornweave insignia is yours.",
+			"You received the THORNWEAVE INSIGNIA!",
 			"Thanks for playing the Wildreach first playable! Keep exploring and catching."])
 		GameState.save_game()
 	else:
@@ -415,41 +456,67 @@ func _leader(d: Dictionary) -> void:
 
 # ------------------------------------------------------------------ encounters
 
+func _encounter_table(section: Dictionary) -> Array:
+	if section.has("rain") and GameState.weather == "rain" and map.get("outdoor", false):
+		return section.rain
+	return section.night if GameState.is_night() and section.has("night") else section.get("day", [])
+
+
+func _pick_weighted(table: Array) -> Dictionary:
+	var total := 0
+	for e in table:
+		total += int(e.weight)
+	var roll := rng.randi_range(1, max(1, total))
+	for e in table:
+		roll -= int(e.weight)
+		if roll <= 0:
+			return e
+	return table[0]
+
+
 func _maybe_encounter() -> void:
 	var enc: Dictionary = map.get("encounters", {})
 	if enc.is_empty() or rng.randf() >= float(enc.rate):
 		return
-	var table: Array = enc.night if GameState.is_night() else enc.day
-	var total := 0
-	for e in table:
-		total += int(e.weight)
-	var roll := rng.randi_range(1, total)
-	var pick: Dictionary = table[0]
-	for e in table:
-		roll -= int(e.weight)
-		if roll <= 0:
-			pick = e
-			break
+	var table := _encounter_table(enc)
+	if table.is_empty():
+		return
+	var pick := _pick_weighted(table)
 	var wild := Creature.create(GameData, pick.species, rng.randi_range(int(pick.min), int(pick.max)))
-	GameState.seen[wild.species] = true
 	busy = true
-	var result: String = await main.start_battle([wild], true, {"title": "A wild %s appeared!" % wild.display_name()})
+	await _wild_battle([wild], "A wild %s jumped out of the grass!" % wild.display_name(), false)
+	busy = false
+
+
+## Runs a wild battle and handles taming, wins and losses.
+func _wild_battle(wilds: Array, title: String, first_strike: bool) -> String:
+	for w in wilds:
+		GameState.seen[w.species] = true
+	var result: String = await main.start_battle(wilds, true, {"title": title,
+		"conditions": GameState.conditions(map.get("outdoor", false)), "first_strike": first_strike})
 	match result:
-		"caught":
-			wild.bond = 1
+		"tamed":
+			var tamed: Creature = null
+			for w in wilds:
+				if not w.is_fainted() and w.loyalty > 20:
+					tamed = w
+			if tamed == null:
+				tamed = wilds[0]
 			GameState.caught_count += 1
-			var where := GameState.add_creature(wild)
-			var msg := "%s joined your team!" % wild.display_name() if where == "party" \
-				else "Your team is full, so %s went to your home ranch." % wild.display_name()
+			var where := GameState.add_creature(tamed)
+			var msg := "%s joined your team! (Loyalty %d, Potential %s)" % [tamed.display_name(), tamed.loyalty, tamed.stars()] if where == "party" \
+				else "Your team is full, so %s went to your home ranch." % tamed.display_name()
 			await Dialogue.say([msg])
+		"escaped":
+			pass
 		"win":
 			for c in GameState.party:
 				if not c.is_fainted():
-					c.bond += 1
+					c.add_loyalty(2)
 		"lose":
 			await _after_loss()
 	_update_hud()
-	busy = false
+	return result
 
 
 func _after_loss() -> void:
@@ -485,13 +552,16 @@ func _open_menu() -> void:
 		icon.texture = GameData.icon_texture(c.species)
 		icon.custom_minimum_size = Vector2(16, 16)
 		row.add_child(icon)
-		var t := UI.label("%s  Lv %d  %s   HP %d/%d   Bond %d" % [c.display_name(), c.level, c.type_name(),
-			c.hp, c.max_hp(), c.bond])
+		var t := UI.label("%s  Lv %d  %s  HP %d/%d  Loyalty %d  %s  %s" % [c.display_name(), c.level, c.type_label(),
+			c.hp, c.max_hp(), c.loyalty, c.personality.capitalize(), c.stars()], 9)
 		row.add_child(t)
 		col.add_child(row)
-	col.add_child(UI.label("Netted: %d   Seen: %d   At the ranch: %d   Sigils: %d" % [GameState.caught_count,
-		GameState.seen.size(), GameState.box.size(), 1 if GameState.flag("beat_rowan") else 0], 9))
+	col.add_child(UI.label("Tamed: %d   Seen: %d of %d   At the ranch: %d   Insignias: %d" % [GameState.tamed_count(),
+		GameState.seen.size(), GameData.creatures.size(), GameState.box.size(), 1 if GameState.flag("beat_rowan") else 0], 9))
 	var buttons := HBoxContainer.new()
+	var journal_b := UI.button("Field journal")
+	buttons.add_child(journal_b)
+	journal_b.pressed.connect(_open_journal)
 	var save_b := UI.button("Save")
 	var close_b := UI.button("Close")
 	var quit_b := UI.button("Title screen")
@@ -507,10 +577,299 @@ func _open_menu() -> void:
 		GameState.save_game()
 		_close_menu()
 		main.back_to_title())
-	save_b.grab_focus()
+	journal_b.grab_focus()
 
 
 func _close_menu() -> void:
 	if menu:
 		menu.queue_free()
 		menu = null
+
+
+# ------------------------------------------------------------------ weather
+
+class RainLayer:
+	extends Control
+	var drops: Array = []
+
+	func _ready() -> void:
+		var r := RandomNumberGenerator.new()
+		r.seed = 99
+		for i in 90:
+			drops.append(Vector2(r.randf_range(0, 480), r.randf_range(0, 270)))
+
+	func _process(delta: float) -> void:
+		if not visible:
+			return
+		for i in drops.size():
+			var d: Vector2 = drops[i] + Vector2(-60, 260) * delta
+			if d.y > 270:
+				d = Vector2(d.x + 40 + fmod(d.x * 7.0, 60.0), -4)
+			if d.x < 0:
+				d.x += 480
+			drops[i] = d
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(0, 0, 480, 270), Color(0.2, 0.25, 0.4, 0.18))
+		for d in drops:
+			draw_line(d, d + Vector2(-2, 7), Color(0.75, 0.85, 1.0, 0.6), 1.0)
+
+
+func _roll_weather() -> void:
+	var before := GameState.weather
+	if GameState.weather == "rain":
+		if rng.randf() < 0.45:
+			GameState.weather = "clear"
+	elif rng.randf() < 0.2:
+		GameState.weather = "rain"
+	if before != GameState.weather:
+		_update_hud()
+		if map.get("outdoor", false):
+			_show_toast("It's starting to rain..." if GameState.weather == "rain" else "The rain has stopped.")
+			# who is out and about changes with the weather
+			_clear_roamers()
+			for i in map.get("roamers", {}).get("count", 0):
+				_spawn_roamer(true)
+
+
+# ------------------------------------------------------------------ secrets and field abilities
+
+func _apply_secrets() -> void:
+	for sec in map.get("secrets", []):
+		if GameState.flag(sec.flag):
+			var p := Vector2i(int(sec.x), int(sec.y))
+			var tname: String = GameData.tiles.legend.get(sec.open_tile, "path")
+			tile_names[p.y][p.x] = tname
+			layer.set_cell(p, 0, Vector2i(GameData.tiles.order.find(tname), 0))
+
+
+func _try_secret(sec: Dictionary) -> void:
+	var helper: Creature = GameState.party_has_type(sec.ability)
+	if helper == null:
+		await Dialogue.say(sec.hint)
+		return
+	var lines: Array = sec.found.duplicate()
+	lines[0] = lines[0] % helper.display_name()
+	GameState.set_flag(sec.flag)
+	_apply_secrets()
+	await Dialogue.say(lines)
+	GameState.save_game()
+
+
+func _research(d: Dictionary) -> void:
+	await Dialogue.say(d.dialog)
+	var seen := GameState.seen.size()
+	var tamed := GameState.tamed_count()
+	var total := GameData.creatures.size()
+	var lines := ["Your journal: %d of %d creatures seen, %d tamed." % [seen, total, tamed]]
+	var rewards := [["r_seen5", seen >= 5, 5, "You've seen 5 kinds of creatures! Here, take 5 nets."],
+		["r_tamed5", tamed >= 5, 10, "5 creatures tamed! Take these 10 nets for your research."],
+		["r_seen10", seen >= 10, 15, "10 kinds seen! You're a natural. Have 15 nets."]]
+	var gave := false
+	for r in rewards:
+		if r[1] and not GameState.flag(r[0]):
+			GameState.set_flag(r[0])
+			GameState.nets += r[2]
+			lines.append(r[3])
+			gave = true
+	if not gave:
+		if seen < 5:
+			lines.append("See 5 different creatures and I'll have something for you.")
+		elif tamed < 5:
+			lines.append("Tame 5 creatures and come back. I'll make it worth your while.")
+		else:
+			lines.append("Keep exploring. Some creatures only come out at night, or in the rain.")
+	await Dialogue.say(lines)
+	_update_hud()
+
+
+# ------------------------------------------------------------------ roaming creatures
+
+func _clear_roamers() -> void:
+	for r in roamers:
+		for spr in r.sprites:
+			spr.queue_free()
+	roamers.clear()
+
+
+func _roamer_at(p: Vector2i) -> Variant:
+	for r in roamers:
+		if r.pos == p:
+			return r
+	return null
+
+
+func _open_tile(p: Vector2i) -> bool:
+	var t := tile_at(p)
+	if not ["grass", "tallgrass", "flowers", "path"].has(t):
+		return false
+	if npcs.has(p) or p == pos or _roamer_at(p) != null or _warp_at(p).size() > 0:
+		return false
+	return true
+
+
+func _spawn_roamer(anywhere: bool) -> void:
+	var section: Dictionary = map.get("roamers", {})
+	var table := _encounter_table(section)
+	if table.is_empty():
+		return
+	var pick := _pick_weighted(table)
+	var spot := Vector2i(-1, -1)
+	for attempt in 60:
+		var p := Vector2i(rng.randi_range(1, map_size.x - 2), rng.randi_range(1, map_size.y - 2))
+		if _open_tile(p) and (p - pos).length() > (6 if anywhere else 12):
+			spot = p
+			break
+	if spot.x < 0:
+		return
+	var pack_size := 1
+	if pick.has("pack"):
+		pack_size = rng.randi_range(int(pick.pack[0]), int(pick.pack[1]))
+	var sprites: Array = []
+	for i in pack_size:
+		var spr := Sprite2D.new()
+		spr.texture = GameData.icon_texture(pick.species)
+		spr.z_index = 1
+		spr.position = _world(spot) + Vector2(5 * i, -3 * i)
+		if i > 0:
+			spr.scale = Vector2(0.75, 0.75)
+		add_child(spr)
+		sprites.append(spr)
+	roamers.append({"species": pick.species, "min": int(pick.min), "max": int(pick.max), "pos": spot,
+		"pack": pack_size, "prey": pick.get("predator_of", []), "sprites": sprites,
+		"timer": rng.randf_range(0.4, 1.4), "moving": false})
+
+
+func _tick_roamers(delta: float) -> void:
+	for r in roamers.duplicate():
+		if r.moving:
+			continue
+		r.timer -= delta
+		if r.timer > 0:
+			continue
+		r.timer = rng.randf_range(0.6, 1.6)
+		var dirs: Array = DIRS.values()
+		var step: Vector2i = dirs[rng.randi_range(0, 3)]
+		# predators stalk nearby prey
+		var target: Variant = _nearest_prey(r)
+		if target != null:
+			var d: Vector2i = target.pos - r.pos
+			step = Vector2i(signi(d.x), 0) if abs(d.x) > abs(d.y) else Vector2i(0, signi(d.y))
+			r.timer = 0.45
+			if (target.pos - r.pos).length() <= 1.0:
+				_prey_flees(r, target)
+				continue
+		var next: Vector2i = r.pos + step
+		if next == pos and not busy and not moving:
+			await _roamer_battle(r, false)
+			return
+		if not _open_tile(next):
+			continue
+		r.pos = next
+		r.moving = true
+		var tw := create_tween().set_parallel(true)
+		for i in r.sprites.size():
+			tw.tween_property(r.sprites[i], "position", _world(next) + Vector2(5 * i, -3 * i), 0.35)
+			r.sprites[i].flip_h = step.x > 0
+		tw.chain().tween_callback(func(): r.moving = false)
+
+
+func _nearest_prey(r: Dictionary) -> Variant:
+	if r.prey.is_empty():
+		return null
+	var best: Variant = null
+	var best_d := 5.5
+	for o in roamers:
+		if o != r and r.prey.has(o.species):
+			var dist: float = (o.pos - r.pos).length()
+			if dist < best_d:
+				best_d = dist
+				best = o
+	return best
+
+
+func _prey_flees(hunter: Dictionary, prey: Dictionary) -> void:
+	roamers.erase(prey)
+	var tw := create_tween().set_parallel(true)
+	for spr in prey.sprites:
+		tw.tween_property(spr, "modulate:a", 0.0, 0.5)
+		tw.tween_property(spr, "position", spr.position + Vector2(0, -24), 0.5)
+	tw.chain().tween_callback(func():
+		for spr in prey.sprites:
+			spr.queue_free())
+	if (prey.pos - pos).length() < 10:
+		_show_toast("A %s chased off a %s!" % [GameData.creatures[hunter.species].name, GameData.creatures[prey.species].name])
+	get_tree().create_timer(8.0).timeout.connect(func():
+		if is_instance_valid(self) and map.has("roamers"):
+			_spawn_roamer(false))
+
+
+func _roamer_battle(r: Dictionary, player_started: bool) -> void:
+	busy = true
+	roamers.erase(r)
+	for spr in r.sprites:
+		spr.queue_free()
+	var wilds: Array = []
+	for i in r.pack:
+		wilds.append(Creature.create(GameData, r.species, rng.randi_range(r.min, r.max)))
+	var name: String = wilds[0].display_name()
+	var title := "You crept up on a wild %s!" % name if player_started else "A wild %s rushed at you!" % name
+	if r.pack > 1:
+		title = "A pack of %d wild %ss!" % [r.pack, name]
+	await _wild_battle(wilds, title, player_started)
+	busy = false
+	get_tree().create_timer(6.0).timeout.connect(func():
+		if is_instance_valid(self) and map.has("roamers"):
+			_spawn_roamer(false))
+
+
+# ------------------------------------------------------------------ field journal
+
+func _open_journal() -> void:
+	_close_menu()
+	menu = Control.new()
+	menu.theme = UI.theme()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(menu)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.35)
+	shade.size = Vector2(480, 270)
+	menu.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(16, 10)
+	panel.custom_minimum_size = Vector2(448, 250)
+	menu.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	panel.add_child(col)
+	var ids: Array = GameData.creatures.keys()
+	col.add_child(UI.label("Field journal: Verdant Vale   Seen %d/%d   Tamed %d/%d" % [GameState.seen.size(), ids.size(),
+		GameState.tamed_count(), ids.size()], 11))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	col.add_child(grid)
+	for id in ids:
+		var info: Dictionary = GameData.creatures[id]
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(214, 0)
+		var icon := TextureRect.new()
+		icon.texture = GameData.icon_texture(id)
+		icon.custom_minimum_size = Vector2(16, 16)
+		var seen: bool = GameState.seen.has(id) or GameState.caught.has(id)
+		if not seen:
+			icon.modulate = Color(0, 0, 0, 0.55)
+		row.add_child(icon)
+		var txt := "???   (not yet seen)"
+		if seen:
+			txt = "%s%s  %s\n%s" % [info.name, "  [tamed]" if GameState.caught.has(id) else "", "/".join(info.types), info.habitat]
+		var l := UI.label(txt, 7)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(194, 0)
+		row.add_child(l)
+		grid.add_child(row)
+	var close_b := UI.button("Close")
+	close_b.pressed.connect(_close_menu)
+	col.add_child(close_b)
+	close_b.grab_focus()

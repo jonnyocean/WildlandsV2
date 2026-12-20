@@ -1,23 +1,34 @@
 class_name Creature
 extends RefCounted
 ## One creature the player or a trainer owns, or a wild one in battle.
+## Attributes: Health, Attack, Defense, Speed, Intelligence (species base stats,
+## scaled by level and Potential, nudged by personality), plus Loyalty and Potential.
+
+const PERSONALITIES := ["aggressive", "timid", "playful", "stubborn", "loyal", "curious", "lazy"]
 
 var species: String
 var nickname: String = ""
 var level: int = 1
 var xp: int = 0
 var hp: int = 1
-var bond: int = 0
+var loyalty: int = 20        # 0..100
+var potential: int = 3       # 1..5 stars
+var personality: String = "loyal"
 var moves: Array = []
 var data: Node
 
 
-static func create(game_data: Node, species_id: String, lvl: int) -> Creature:
+static func create(game_data: Node, species_id: String, lvl: int, rng: RandomNumberGenerator = null) -> Creature:
+	var r := rng if rng else RandomNumberGenerator.new()
+	if rng == null:
+		r.randomize()
 	var c := Creature.new()
 	c.data = game_data
 	c.species = species_id
 	c.level = lvl
 	c.xp = Creature.xp_for_level(lvl)
+	c.potential = r.randi_range(1, 5)
+	c.personality = PERSONALITIES[r.randi_range(0, PERSONALITIES.size() - 1)]
 	c.moves = c.moves_for_level(lvl)
 	c.hp = c.max_hp()
 	return c
@@ -35,16 +46,32 @@ func display_name() -> String:
 	return nickname if nickname != "" else info().name
 
 
-func type_name() -> String:
-	return info().type
+func types() -> Array:
+	return info().types
+
+
+func type_label() -> String:
+	return "/".join(types())
+
+
+func has_type(t: String) -> bool:
+	return types().has(t)
+
+
+func _personality_mod(key: String) -> float:
+	return float(data.personalities.get(personality, {}).get("stats", {}).get(key, 1.0))
+
+
+func _growth() -> float:
+	return 0.92 + 0.04 * potential
 
 
 func _stat(key: String) -> int:
-	return int(info().stats[key] * 2.0 * level / 50.0) + 5
+	return int(info().stats[key] * 2.0 * level / 50.0 * _growth() * _personality_mod(key)) + 5
 
 
 func max_hp() -> int:
-	return int(info().stats.hp * 2.0 * level / 50.0) + level + 10
+	return int(info().stats.hp * 2.0 * level / 50.0 * _growth() * _personality_mod("hp")) + level + 10
 
 
 func atk() -> int:
@@ -59,12 +86,25 @@ func spd() -> int:
 	return _stat("spd")
 
 
+func intel() -> int:
+	return _stat("int")
+
+
 func is_fainted() -> bool:
 	return hp <= 0
 
 
 func heal_full() -> void:
 	hp = max_hp()
+
+
+func add_loyalty(amount: int) -> void:
+	var mult := float(data.personalities.get(personality, {}).get("loyalty_gain", 1.0))
+	loyalty = clampi(loyalty + int(round(amount * mult)), 0, 100)
+
+
+func stars() -> String:
+	return "*".repeat(potential)
 
 
 ## The last four moves learned at or below lvl.
@@ -98,8 +138,8 @@ func gain_xp(amount: int) -> Array:
 
 
 func to_dict() -> Dictionary:
-	return {"species": species, "nickname": nickname, "level": level, "xp": xp,
-		"hp": hp, "bond": bond, "moves": moves}
+	return {"species": species, "nickname": nickname, "level": level, "xp": xp, "hp": hp,
+		"loyalty": loyalty, "potential": potential, "personality": personality, "moves": moves}
 
 
 static func from_dict(game_data: Node, d: Dictionary) -> Creature:
@@ -110,6 +150,11 @@ static func from_dict(game_data: Node, d: Dictionary) -> Creature:
 	c.level = int(d.level)
 	c.xp = int(d.xp)
 	c.hp = int(d.hp)
-	c.bond = int(d.get("bond", 0))
-	c.moves = d.moves
+	# saves from the first playable stored "bond" instead of loyalty
+	c.loyalty = int(d.get("loyalty", 20 + int(d.get("bond", 0)) * 5))
+	c.potential = int(d.get("potential", 3))
+	c.personality = d.get("personality", "loyal")
+	c.moves = d.moves.filter(func(m): return game_data.moves.has(m))
+	if c.moves.is_empty():
+		c.moves = c.moves_for_level(c.level)
 	return c

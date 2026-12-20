@@ -1,22 +1,273 @@
 {
-  "mossling":    {"name": "Mossling",    "type": "Grove",  "stats": {"hp": 48, "atk": 46, "def": 50, "spd": 42}, "catch_rate": 0.45, "xp": 60,
-                  "learnset": {"1": "bump", "3": "leaf_flick", "7": "bramble_lash", "12": "root_slam"}, "desc": "A shy moss ball that naps in sunbeams."},
-  "puddlefin":   {"name": "Puddlefin",   "type": "Tide",   "stats": {"hp": 46, "atk": 44, "def": 46, "spd": 50}, "catch_rate": 0.45, "xp": 60,
-                  "learnset": {"1": "bump", "3": "splash_jab", "7": "riptide"}, "desc": "Hops between puddles after rain."},
-  "cindertail":  {"name": "Cindertail",  "type": "Ember",  "stats": {"hp": 44, "atk": 52, "def": 40, "spd": 52}, "catch_rate": 0.45, "xp": 60,
-                  "learnset": {"1": "nibble", "3": "spark_nip", "7": "flare_tail"}, "desc": "Its tail glows brighter when it is happy."},
-  "brookit":     {"name": "Brookit",     "type": "Tide",   "stats": {"hp": 40, "atk": 38, "def": 40, "spd": 46}, "catch_rate": 0.7, "xp": 40,
-                  "learnset": {"1": "nibble", "4": "splash_jab", "10": "riptide"}, "desc": "A river kit that collects shiny stones."},
-  "pebblot":     {"name": "Pebblot",     "type": "Stone",  "stats": {"hp": 50, "atk": 44, "def": 60, "spd": 22}, "catch_rate": 0.65, "xp": 45,
-                  "learnset": {"1": "bump", "4": "pebble_toss", "10": "boulder_roll"}, "desc": "Pretends to be a rock. Badly."},
-  "featherwisp": {"name": "Featherwisp", "type": "Gale",   "stats": {"hp": 36, "atk": 42, "def": 34, "spd": 64}, "catch_rate": 0.6, "xp": 42,
-                  "learnset": {"1": "nibble", "3": "gust_peck", "9": "cyclone"}, "desc": "Rides warm breezes over the meadow."},
-  "mirewig":     {"name": "Mirewig",     "type": "Venom",  "stats": {"hp": 42, "atk": 46, "def": 40, "spd": 40}, "catch_rate": 0.6, "xp": 44,
-                  "learnset": {"1": "nibble", "4": "bog_spit", "10": "toxic_fang"}, "desc": "Lurks in damp grass. Smells of old ponds."},
-  "glimmoth":    {"name": "Glimmoth",    "type": "Spirit", "stats": {"hp": 40, "atk": 48, "def": 38, "spd": 56}, "catch_rate": 0.4, "xp": 55,
-                  "learnset": {"1": "glimmer", "8": "soul_flare"}, "desc": "A moth of soft light, seen mostly at dusk."},
-  "thornback":   {"name": "Thornback",   "type": "Grove",  "stats": {"hp": 52, "atk": 54, "def": 56, "spd": 30}, "catch_rate": 0.5, "xp": 55,
-                  "learnset": {"1": "bump", "4": "leaf_flick", "9": "bramble_lash"}, "desc": "A hedgehog-like critter with bark spines."},
-  "oakhorn":     {"name": "Oakhorn",     "type": "Grove",  "stats": {"hp": 70, "atk": 64, "def": 62, "spd": 40}, "catch_rate": 0.15, "xp": 90,
-                  "learnset": {"1": "bump", "3": "leaf_flick", "8": "bramble_lash", "11": "root_slam"}, "desc": "A great antlered beast. The Grove clan's guardian."}
+ "mossling": {
+  "name": "Mossling",
+  "stats": {
+   "hp": 48,
+   "atk": 46,
+   "def": 50,
+   "spd": 42,
+   "int": 48
+  },
+  "catch_rate": 0.45,
+  "xp": 60,
+  "learnset": {
+   "1": "bump",
+   "3": "leaf_flick",
+   "7": "bramble_lash",
+   "12": "root_slam"
+  },
+  "desc": "A shy moss ball that naps in sunbeams.",
+  "types": [
+   "Nature"
+  ],
+  "habitat": "Sunny meadows of Verdant Vale."
+ },
+ "puddlefin": {
+  "name": "Puddlefin",
+  "stats": {
+   "hp": 46,
+   "atk": 44,
+   "def": 46,
+   "spd": 50,
+   "int": 50
+  },
+  "catch_rate": 0.45,
+  "xp": 60,
+  "learnset": {
+   "1": "bump",
+   "3": "splash_jab",
+   "7": "riptide"
+  },
+  "desc": "Hops between puddles after rain.",
+  "types": [
+   "Water"
+  ],
+  "habitat": "Ponds and puddles after rain."
+ },
+ "cindertail": {
+  "name": "Cindertail",
+  "stats": {
+   "hp": 44,
+   "atk": 52,
+   "def": 40,
+   "spd": 52,
+   "int": 46
+  },
+  "catch_rate": 0.45,
+  "xp": 60,
+  "learnset": {
+   "1": "nibble",
+   "3": "spark_nip",
+   "7": "flare_tail"
+  },
+  "desc": "Its tail glows brighter when it is happy.",
+  "types": [
+   "Fire"
+  ],
+  "habitat": "Warm hearths and sunny rocks."
+ },
+ "brookit": {
+  "name": "Brookit",
+  "stats": {
+   "hp": 40,
+   "atk": 38,
+   "def": 40,
+   "spd": 46,
+   "int": 42
+  },
+  "catch_rate": 0.7,
+  "xp": 40,
+  "learnset": {
+   "1": "nibble",
+   "4": "splash_jab",
+   "10": "riptide"
+  },
+  "desc": "A river kit that collects shiny stones.",
+  "types": [
+   "Water"
+  ],
+  "habitat": "Route 1 grass near water."
+ },
+ "pebblot": {
+  "name": "Pebblot",
+  "stats": {
+   "hp": 50,
+   "atk": 44,
+   "def": 60,
+   "spd": 22,
+   "int": 30
+  },
+  "catch_rate": 0.65,
+  "xp": 45,
+  "learnset": {
+   "1": "bump",
+   "4": "pebble_toss",
+   "10": "boulder_roll"
+  },
+  "desc": "Pretends to be a rock. Badly.",
+  "types": [
+   "Earth"
+  ],
+  "habitat": "Rocky ground on Route 1."
+ },
+ "featherwisp": {
+  "name": "Featherwisp",
+  "stats": {
+   "hp": 36,
+   "atk": 42,
+   "def": 34,
+   "spd": 64,
+   "int": 44
+  },
+  "catch_rate": 0.6,
+  "xp": 42,
+  "learnset": {
+   "1": "nibble",
+   "3": "gust_peck",
+   "9": "cyclone"
+  },
+  "desc": "Rides warm breezes over the meadow.",
+  "types": [
+   "Wind"
+  ],
+  "habitat": "Open meadows on breezy days."
+ },
+ "mirewig": {
+  "name": "Mirewig",
+  "stats": {
+   "hp": 42,
+   "atk": 46,
+   "def": 40,
+   "spd": 40,
+   "int": 52
+  },
+  "catch_rate": 0.6,
+  "xp": 44,
+  "learnset": {
+   "1": "nibble",
+   "4": "bog_spit",
+   "8": "leaf_flick",
+   "10": "toxic_fang"
+  },
+  "desc": "Lurks in damp grass. Smells of old ponds.",
+  "types": [
+   "Shadow",
+   "Nature"
+  ],
+  "habitat": "Damp tall grass, more at night."
+ },
+ "glimmoth": {
+  "name": "Glimmoth",
+  "stats": {
+   "hp": 40,
+   "atk": 48,
+   "def": 38,
+   "spd": 56,
+   "int": 60
+  },
+  "catch_rate": 0.4,
+  "xp": 55,
+  "learnset": {
+   "1": "glimmer",
+   "8": "radiant_burst"
+  },
+  "desc": "A moth of soft light, seen mostly at dusk.",
+  "types": [
+   "Light"
+  ],
+  "habitat": "Route 1 at night, and the Whispering Hollow."
+ },
+ "thornback": {
+  "name": "Thornback",
+  "stats": {
+   "hp": 52,
+   "atk": 54,
+   "def": 56,
+   "spd": 30,
+   "int": 36
+  },
+  "catch_rate": 0.5,
+  "xp": 55,
+  "learnset": {
+   "1": "bump",
+   "4": "leaf_flick",
+   "9": "bramble_lash"
+  },
+  "desc": "A hedgehog-like critter with bark spines.",
+  "types": [
+   "Nature",
+   "Earth"
+  ],
+  "habitat": "Hedges and thickets on Route 1."
+ },
+ "oakhorn": {
+  "name": "Oakhorn",
+  "stats": {
+   "hp": 70,
+   "atk": 64,
+   "def": 62,
+   "spd": 40,
+   "int": 58
+  },
+  "catch_rate": 0.15,
+  "xp": 90,
+  "learnset": {
+   "1": "bump",
+   "3": "leaf_flick",
+   "8": "bramble_lash",
+   "11": "root_slam"
+  },
+  "desc": "A great antlered beast. The Grove clan's guardian.",
+  "types": [
+   "Nature",
+   "Earth"
+  ],
+  "habitat": "Guardian of the Thornweave clan."
+ },
+ "sparkit": {
+  "name": "Sparkit",
+  "types": [
+   "Lightning"
+  ],
+  "stats": {
+   "hp": 38,
+   "atk": 48,
+   "def": 36,
+   "spd": 66,
+   "int": 54
+  },
+  "catch_rate": 0.45,
+  "xp": 55,
+  "learnset": {
+   "1": "nibble",
+   "3": "static_tap",
+   "9": "bolt_dash"
+  },
+  "desc": "A static-charged squirrel that only comes out in thunderstorms.",
+  "habitat": "Route 1, only while it rains."
+ },
+ "lumifawn": {
+  "name": "Lumifawn",
+  "types": [
+   "Light",
+   "Nature"
+  ],
+  "stats": {
+   "hp": 56,
+   "atk": 50,
+   "def": 50,
+   "spd": 60,
+   "int": 70
+  },
+  "catch_rate": 0.15,
+  "xp": 95,
+  "learnset": {
+   "1": "glimmer",
+   "4": "leaf_flick",
+   "9": "radiant_burst",
+   "13": "hex_ripple"
+  },
+  "desc": "A shy fawn whose spots glow like lanterns. Very rarely seen.",
+  "habitat": "Deep in the Whispering Hollow."
+ }
 }

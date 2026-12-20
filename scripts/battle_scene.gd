@@ -20,6 +20,9 @@ var ring: RingGame
 var _skip := false
 var _waiting_text := false
 var _forced_switch := false
+var _last_quality := 1.0
+var tame_loyalty := 0
+var _net_sprite: TextureRect
 
 
 class InfoPanel:
@@ -100,7 +103,8 @@ class RingGame:
 func _init(player_party: Array, enemy_party: Array, is_wild: bool, options: Dictionary) -> void:
 	wild = is_wild
 	opts = options
-	engine = BattleEngine.new(GameData, player_party, enemy_party, is_wild)
+	engine = BattleEngine.new(GameData, player_party, enemy_party, is_wild, -1,
+		options.get("conditions", []), options.get("first_strike", false))
 	layer = 3
 
 
@@ -115,7 +119,7 @@ func _ready() -> void:
 
 
 func _build_scene() -> void:
-	var night := GameState.is_night()
+	var night := engine.conditions.has("night")
 	var sky := ColorRect.new()
 	sky.color = Color("#2a3060") if night else Color("#bfe0f0")
 	sky.size = Vector2(480, 120)
@@ -164,8 +168,8 @@ func _refresh_panel(side: int) -> void:
 	var c := engine.current(side)
 	var p: Dictionary = enemy_panel if side == 1 else player_panel
 	p.name.text = "%s  Lv%d" % [c.display_name(), c.level]
-	p.type.text = c.type_name()
-	p.chip.add_theme_stylebox_override("panel", UI.box(GameData.type_color(c.type_name()), Color(0, 0, 0, 0.3), 1, 2))
+	p.type.text = c.type_label()
+	p.chip.add_theme_stylebox_override("panel", UI.box(GameData.type_color(c.types()[0]), Color(0, 0, 0, 0.3), 1, 2))
 	p.bar.max_value = c.max_hp()
 	p.bar.value = c.hp
 	_color_bar(p.bar)
@@ -199,6 +203,10 @@ func _set_pips(side: int, value: int) -> void:
 
 func _intro() -> void:
 	await _say(opts.get("title", "A battle begins!"))
+	if engine.conditions.has("rain"):
+		await _say("Rain is falling. Water moves are stronger, Fire moves weaker.")
+	if opts.get("first_strike", false):
+		await _say("You caught it off guard! Your Focus is up.")
 	await _say("Go, %s!" % engine.current(0).display_name())
 	_show_main_menu()
 
@@ -239,6 +247,8 @@ func _add(g: Container, label: String, cb: Callable, enabled: bool = true) -> Bu
 	var b := UI.button(label)
 	b.custom_minimum_size = Vector2(96, 26)
 	b.disabled = not enabled
+	if not enabled:
+		b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	g.add_child(b)
 	return b
@@ -312,6 +322,7 @@ func _start_net() -> void:
 	ring.size = Vector2(100, 100)
 	root.add_child(ring)
 	var q: float = await ring.thrown
+	_last_quality = q
 	ring.queue_free()
 	var verdict := "Perfect throw!" if q > 1.35 else ("Nice throw!" if q > 1.0 else ("Okay throw." if q > 0.75 else "Clumsy throw..."))
 	await _say(verdict)
@@ -359,15 +370,94 @@ func _play(events: Array) -> bool:
 				net.size = Vector2(32, 32)
 				net.stretch_mode = TextureRect.STRETCH_SCALE
 				root.add_child(net)
+				_net_sprite = net
 				await tw3.finished
 			"need_switch":
 				_show_team(true)
 				return false
 			"end":
 				await get_tree().create_timer(0.3).timeout
-				finished.emit(ev.result)
+				if ev.result == "caught":
+					finished.emit(await _taming())
+				else:
+					finished.emit(ev.result)
 				return false
 	return true
+
+
+## The taming scene: returns "tamed" or "escaped".
+func _taming() -> String:
+	var target := engine.current(1)
+	var tame := Taming.new(GameData, target, _last_quality)
+	if _net_sprite:
+		_net_sprite.queue_free()
+	enemy_sprite.modulate = Color.WHITE
+	var tw := create_tween()
+	tw.tween_property(enemy_sprite, "position", Vector2(176, 30), 0.5)
+	player_sprite.visible = false
+	enemy_panel.panel.visible = false
+	player_panel.panel.visible = false
+	var meters := PanelContainer.new()
+	meters.position = Vector2(14, 12)
+	root.add_child(meters)
+	var col := VBoxContainer.new()
+	meters.add_child(col)
+	var title := UI.label("Taming %s" % target.display_name(), 11)
+	col.add_child(title)
+	var trust_bar := _meter(col, "Trust", Color("#5ab04a"))
+	var fear_bar := _meter(col, "Fear", Color("#d04a3a"))
+	var pers := UI.label("Personality: ???", 9)
+	col.add_child(pers)
+	var update := func():
+		trust_bar.value = tame.trust
+		fear_bar.value = tame.fear
+		if tame.personality_known():
+			pers.text = "Personality: %s" % target.personality.capitalize()
+	update.call()
+	await _say("%s is held in the net. Now win its trust." % target.display_name())
+	await _say(tame.hint())
+	while tame.result == "":
+		_clear_menu()
+		text.text = "How will you approach it? (%d tries left)" % (Taming.MAX_TURNS - tame.turns)
+		var g := _grid()
+		g.columns = 2
+		var picked := [""]
+		for a in Taming.ACTIONS:
+			var b := _add(g, Taming.LABELS[a], func(): picked[0] = a)
+			b.custom_minimum_size = Vector2(96, 20)
+			b.add_theme_font_size_override("font_size", 9)
+		_focus_first()
+		while picked[0] == "":
+			await get_tree().process_frame
+		_clear_menu()
+		var line := tame.act(picked[0])
+		update.call()
+		await _say(line)
+	if tame.result == "tamed":
+		tame_loyalty = tame.starting_loyalty()
+		target.loyalty = tame_loyalty
+		return "tamed"
+	var tw2 := create_tween()
+	tw2.tween_property(enemy_sprite, "modulate:a", 0.0, 0.4)
+	await tw2.finished
+	return "escaped"
+
+
+func _meter(parent: Container, label_text: String, color: Color) -> ProgressBar:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var l := UI.label(label_text, 8)
+	l.custom_minimum_size = Vector2(32, 0)
+	row.add_child(l)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 100
+	bar.custom_minimum_size = Vector2(120, 6)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
+	return bar
 
 
 func _flash(spr: TextureRect) -> void:
