@@ -7,6 +7,7 @@ var type_colors: Dictionary = {}
 var moves: Dictionary = {}
 var creatures: Dictionary = {}
 var maps: Dictionary = {}
+var tiles: Dictionary = {}
 
 
 func _init() -> void:
@@ -20,6 +21,7 @@ func load_all() -> void:
 	type_colors = t.colors
 	moves = _read_json("res://data/moves.json")
 	creatures = _read_json("res://data/creatures.json")
+	tiles = _read_json("res://data/tiles.json")
 	maps.clear()
 	for id in ["hollowmere", "route1", "healer_hut", "clan_hall", "home"]:
 		maps[id] = _read_json("res://data/maps/%s.json" % id)

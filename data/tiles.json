@@ -1,18 +1,9 @@
 {
- ".": "grass",
- ",": "path",
- "\"": "tallgrass",
- "T": "tree",
- "~": "water",
- "*": "flowers",
- "R": "roof",
- "W": "wall",
- "D": "door",
- "F": "fence",
- "S": "sign",
- "_": "floor",
- "#": "inwall",
- "r": "rug",
- "C": "counter",
- "=": "bridge"
+  "atlas": "res://assets/tiles/overworld.png",
+  "order": ["grass", "path", "tallgrass", "tree", "water", "flowers", "roof", "wall",
+            "door", "fence", "floor", "inwall", "sign", "rug", "counter", "bridge"],
+  "legend": {".": "grass", ",": "path", "\"": "tallgrass", "T": "tree", "~": "water", "*": "flowers",
+             "R": "roof", "W": "wall", "D": "door", "F": "fence", "S": "sign", "_": "floor",
+             "#": "inwall", "r": "rug", "C": "counter", "=": "bridge"},
+  "solid": ["tree", "water", "roof", "wall", "fence", "sign", "inwall", "counter"]
 }

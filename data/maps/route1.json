@@ -86,8 +86,8 @@
    },
    {
     "species": "thornback",
-    "min": 4,
-    "max": 6,
+    "min": 3,
+    "max": 5,
     "weight": 1
    }
   ],
