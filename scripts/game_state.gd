@@ -24,6 +24,7 @@ var eggs: Array = []       # egg dictionaries from Breeding.make_egg
 var daycare: Array = []    # up to two creatures left at the Saltreach daycare
 var daycare_steps := 0
 var egg_waiting := false   # the daycare keeper has an egg for you
+var respawn: Dictionary = {}  # last healer used: {"map", "x", "y"}
 
 const EGGS_MAX := 3
 
@@ -48,6 +49,7 @@ func reset() -> void:
 	daycare = []
 	daycare_steps = 0
 	egg_waiting = false
+	respawn = {}
 
 
 func flag(name: String) -> bool:
@@ -147,7 +149,7 @@ func to_dict() -> Dictionary:
 		"facing": facing, "minutes": minutes, "weather": weather, "steps": steps,
 		"coins": coins, "items": items, "eggs": eggs,
 		"daycare": daycare.map(func(c): return c.to_dict()),
-		"daycare_steps": daycare_steps, "egg_waiting": egg_waiting,
+		"daycare_steps": daycare_steps, "egg_waiting": egg_waiting, "respawn": respawn,
 	}
 
 
@@ -172,6 +174,7 @@ func from_dict(d: Dictionary, game_data: Node) -> void:
 	daycare = d.get("daycare", []).map(func(x): return Creature.from_dict(game_data, x))
 	daycare_steps = int(d.get("daycare_steps", 0))
 	egg_waiting = bool(d.get("egg_waiting", false))
+	respawn = d.get("respawn", {})
 	# first-playable saves used the Grove clan's flags; they carry over as is
 
 

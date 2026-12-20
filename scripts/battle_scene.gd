@@ -177,6 +177,7 @@ func _refresh_panel(side: int) -> void:
 	_set_pips(side, engine.focus[side])
 	var spr := enemy_sprite if side == 1 else player_sprite
 	spr.texture = GameData.battle_texture(c.species)
+	VariantLook.apply(spr, c)
 	spr.modulate = Color.WHITE
 	spr.scale = Vector2.ONE
 

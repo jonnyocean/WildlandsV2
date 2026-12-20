@@ -51,10 +51,13 @@ func tap(action: String, hold: float = 0.05) -> void:
 func walk(dir: String, steps: int) -> void:
 	for i in steps:
 		var ow: Overworld = main.overworld
-		while ow.busy or ow.moving or get_tree().root.get_node("Dialogue").active:
+		var dlg := get_tree().root.get_node("Dialogue")
+		while ow.busy or ow.moving or dlg.active:
 			await wait(0.05)
 			if battle():
 				return
+			if dlg.active and not dlg._choices.visible:
+				await tap("ui_accept")   # e.g. an egg hatching mid-walk
 		Input.action_press("ui_" + dir)
 		await wait(0.05)
 		Input.action_release("ui_" + dir)
@@ -79,6 +82,23 @@ func clear_dialogue(max_presses: int = 30) -> void:
 		if dlg._choices.visible:
 			return
 		await tap("ui_accept")
+
+
+## Picks option idx if a choice box is up, then clears the dialogue.
+func answer(idx: int) -> void:
+	var dlg := get_tree().root.get_node("Dialogue")
+	await clear_dialogue()
+	if dlg.active and dlg._choices.visible:
+		for i in idx:
+			await tap("ui_down")
+		await tap("ui_accept")
+	await clear_dialogue()
+
+
+func talk_at(map_id: String, at: Vector2i, face: String) -> void:
+	main.overworld.load_map(map_id, at, face)
+	await wait(0.4)
+	await tap("ui_accept")
 
 
 func pos() -> Vector2i:
@@ -151,7 +171,8 @@ func _run() -> void:
 	await wait(0.3)
 	await shot("menu")
 	await tap("ui_right")
-	await tap("ui_accept")       # save
+	await tap("ui_right")
+	await tap("ui_accept")       # save (after Field journal and Bag)
 	await wait(0.2)
 	await tap("menu")
 	say("save exists: %s" % gs.has_save())
@@ -170,7 +191,8 @@ func _run() -> void:
 	await tap("ui_accept")       # Field journal
 	await wait(0.3)
 	await shot("journal")
-	await tap("ui_accept")       # close
+	await tap("ui_right")
+	await tap("ui_accept")       # close (focus starts on Next)
 	await wait(0.2)
 	# research center
 	main.overworld.load_map("research_center", Vector2i(4, 3), "up")
@@ -195,7 +217,10 @@ func _run() -> void:
 		await wait(0.5)
 		await shot("after_leader")
 		await clear_dialogue()
-	say("beat rowan: %s" % gs.flag("beat_rowan"))
+	await answer(0)              # let a ready creature evolve
+	say("beat rowan: %s  party: %s" % [gs.flag("beat_rowan"), gs.party.map(func(c): return c.species)])
+	await shot("end_verdant")
+	await _tidewater(gs)
 	await shot("end")
 	FileAccess.open(out_dir + "/log.txt", FileAccess.WRITE).store_string("\n".join(log_lines))
 	get_tree().quit()
@@ -255,3 +280,162 @@ func _fight(b: BattleScene, n: int) -> void:
 			await tap("ui_accept")
 			await wait(0.15)
 	say("battle %d done after %d turns" % [n, turns])
+
+
+func _boost(gs: Node, lvl: int) -> void:
+	for c in gs.party:
+		if c.level < lvl:
+			c.gain_xp(Creature.xp_for_level(lvl) - c.xp)
+		c.heal_full()
+
+
+func _tidewater(gs: Node) -> void:
+	var ow: Overworld = main.overworld
+	gs.minutes = 10 * 60
+	gs.weather = "clear"
+	# the coast road opens with the Thornweave insignia
+	ow.load_map("route1", Vector2i(37, 10), "right")
+	await wait(0.4)
+	await walk("right", 2)
+	await wait(0.8)
+	say("east of route 1: %s at %s" % [gs.map_id, pos()])
+	await shot("saltwind_coast")
+	_boost(gs, 13)
+	# a rare color variant, to check how it looks
+	var rare := Creature.create(GameData, "gullwisp", 8)
+	rare.variant = true
+	ow._wild_battle([rare], "A wild Gullwisp swooped down!", false)
+	await wait(0.3)
+	var b := battle()
+	if b:
+		await wait(2.6)
+		await shot("variant_battle")
+		await _fight(b, 50)
+		await clear_dialogue()
+		await answer(0)
+	var coast_battles := 0
+	var guard := 0
+	ow.load_map("route2", Vector2i(6, 11), "down")
+	await wait(0.4)
+	while coast_battles < 3 and guard < 200:
+		guard += 1
+		if gs.map_id != "route2":
+			ow.load_map("route2", Vector2i(6, 11), "down")
+			await wait(0.4)
+		await walk("right" if guard % 2 == 0 else "left", 1)
+		var b2 := battle()
+		if b2:
+			coast_battles += 1
+			await wait(0.4)
+			await _fight(b2, 60 + coast_battles)
+			await clear_dialogue()
+			await answer(0)
+	say("coast battles: %d  coins: %d  seen: %d" % [coast_battles, gs.coins, gs.seen.size()])
+	ow.load_map("saltreach", Vector2i(1, 7), "right")
+	await wait(0.5)
+	await shot("saltreach")
+	# market: buy a Tide Pearl
+	gs.coins += 600
+	await talk_at("market", Vector2i(4, 2), "up")
+	await answer(1)
+	await shot("market")
+	await answer(2)
+	say("bought pearl: %d  coins left %d" % [gs.item_count("tide_pearl"), gs.coins])
+	# bag: give a Brookit the pearl
+	while gs.party.size() > 4:
+		gs.box.append(gs.party.pop_back())
+	gs.add_creature(Creature.create(GameData, "brookit", 10))
+	var brook_i: int = gs.party.size() - 1
+	await tap("menu")
+	await wait(0.3)
+	await tap("ui_right")
+	await tap("ui_accept")       # Bag
+	await wait(0.3)
+	await answer(0)              # the Tide Pearl
+	await answer(brook_i)        # on Brookit
+	await shot("evolve_prompt")
+	await answer(0)              # let it evolve
+	say("brookit is now: %s  pearls left %d" % [gs.party[brook_i].species, gs.item_count("tide_pearl")])
+	# daycare: leave two field creatures, get an egg, hatch it
+	gs.add_creature(Creature.create(GameData, "saltpup", 9))
+	var start_party: int = gs.party.size()
+	await talk_at("daycare", Vector2i(4, 2), "up")
+	await answer(0)              # leave a creature
+	await answer(start_party - 1)  # the Saltpup
+	await answer(0)              # leave another
+	await answer(brook_i)        # the Rivercat
+	await answer(1)              # how are they doing?
+	await shot("daycare")
+	await answer(3)              # goodbye
+	say("daycare: %s" % [gs.daycare.map(func(c): return c.species)])
+	for i in 200:
+		gs.tick_breeding(GameData, ow.rng)
+	await talk_at("daycare", Vector2i(4, 2), "up")
+	await answer(2)              # goodbye (options: take back, check, bye)
+	await clear_dialogue()
+	say("eggs: %d" % gs.eggs.size())
+	if gs.eggs.size() > 0:
+		gs.eggs[0].steps = 3
+	await walk("left", 2)
+	await walk("right", 2)
+	await clear_dialogue()
+	say("after hatching: eggs %d  party %s" % [gs.eggs.size(), gs.party.map(func(c): return "%s L%d" % [c.species, c.level])])
+	# ship to Gull Isle
+	await talk_at("saltreach", Vector2i(16, 18), "right")
+	await answer(0)
+	await wait(0.8)
+	say("sailed to: %s at %s" % [gs.map_id, pos()])
+	await shot("gull_isle")
+	# the boulder needs an Earth creature
+	if gs.party_has_type("Earth") == null:
+		if gs.party.size() >= 6:
+			gs.box.append(gs.party.pop_back())
+		gs.add_creature(Creature.create(GameData, "pebblot", 12))
+	await talk_at("gull_isle", Vector2i(19, 4), "up")
+	await clear_dialogue()
+	say("boulder moved: %s  pearls %d" % [gs.flag("gull_rock"), gs.item_count("tide_pearl")])
+	gs.minutes = 22 * 60
+	ow._update_tint()
+	ow._clear_roamers()
+	for i in 5:
+		ow._spawn_roamer(true)
+	await wait(0.4)
+	await shot("gull_isle_night")
+	await talk_at("gull_isle", Vector2i(4, 8), "up")
+	await answer(0)
+	await wait(0.8)
+	say("sailed back to: %s" % gs.map_id)
+	# Marin: four affinities, then the battle
+	gs.minutes = 11 * 60
+	_boost(gs, 18)
+	var types := {}
+	for c in gs.party:
+		for t in c.types():
+			types[t] = true
+	say("team affinities: %s" % [types.keys()])
+	await talk_at("tide_hall", Vector2i(6, 2), "up")
+	await clear_dialogue()
+	var b3 := battle()
+	say("marin battle started: %s" % (b3 != null))
+	if b3:
+		await _fight(b3, 98)
+		await wait(0.5)
+		await clear_dialogue()
+		await answer(0)
+	say("beat marin: %s  coins %d  insignias %d" % [gs.flag("beat_marin"), gs.coins, VillageServices.insignia_count()])
+	var dlg := get_tree().root.get_node("Dialogue")
+	for i in 6:
+		if dlg.active:
+			await answer(0)      # any more evolutions
+	await wait(0.3)
+	await tap("menu")
+	await wait(0.3)
+	await shot("menu_end")
+	await tap("ui_accept")       # journal
+	await wait(0.3)
+	await tap("ui_accept")       # next page
+	await wait(0.3)
+	await shot("journal_p2")
+	await tap("ui_right")
+	await tap("ui_accept")       # close
+	await wait(0.2)

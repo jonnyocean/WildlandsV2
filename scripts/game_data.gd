@@ -10,6 +10,7 @@ var maps: Dictionary = {}
 var tiles: Dictionary = {}
 var personalities: Dictionary = {}
 var weather_boost: Dictionary = {}
+var items: Dictionary = {}
 
 const MAP_IDS := ["hollowmere", "route1", "healer_hut", "clan_hall", "home", "research_center", "whispering_hollow",
 	"route2", "saltreach", "salt_healer", "tide_hall", "market", "daycare", "gull_isle"]
@@ -29,6 +30,7 @@ func load_all() -> void:
 	moves = _read_json("res://data/moves.json")
 	creatures = _read_json("res://data/creatures.json")
 	tiles = _read_json("res://data/tiles.json")
+	items = _read_json("res://data/items.json")
 	maps.clear()
 	for id in MAP_IDS:
 		maps[id] = _read_json("res://data/maps/%s.json" % id)
