@@ -20,7 +20,22 @@
   "types": [
    "Nature"
   ],
-  "habitat": "Sunny meadows of Verdant Vale."
+  "habitat": "Sunny meadows of Verdant Vale.",
+  "evolutions": [
+   {
+    "into": "grovewarden",
+    "level": 12,
+    "loyalty": 70,
+    "time": "day"
+   },
+   {
+    "into": "mossfang",
+    "level": 12,
+    "time": "night",
+    "wins": 10
+   }
+  ],
+  "egg_group": "plant"
  },
  "puddlefin": {
   "name": "Puddlefin",
@@ -42,7 +57,14 @@
   "types": [
    "Water"
   ],
-  "habitat": "Ponds and puddles after rain."
+  "habitat": "Ponds and puddles after rain.",
+  "evolutions": [
+   {
+    "into": "tidefin",
+    "level": 14
+   }
+  ],
+  "egg_group": "water"
  },
  "cindertail": {
   "name": "Cindertail",
@@ -64,7 +86,14 @@
   "types": [
    "Fire"
   ],
-  "habitat": "Warm hearths and sunny rocks."
+  "habitat": "Warm hearths and sunny rocks.",
+  "evolutions": [
+   {
+    "into": "blazetail",
+    "level": 14
+   }
+  ],
+  "egg_group": "field"
  },
  "brookit": {
   "name": "Brookit",
@@ -86,7 +115,14 @@
   "types": [
    "Water"
   ],
-  "habitat": "Route 1 grass near water."
+  "habitat": "Route 1 grass near water.",
+  "evolutions": [
+   {
+    "into": "rivercat",
+    "item": "tide_pearl"
+   }
+  ],
+  "egg_group": "field"
  },
  "pebblot": {
   "name": "Pebblot",
@@ -108,7 +144,14 @@
   "types": [
    "Earth"
   ],
-  "habitat": "Rocky ground on Route 1."
+  "habitat": "Rocky ground on Route 1.",
+  "evolutions": [
+   {
+    "into": "bouldrum",
+    "level": 16
+   }
+  ],
+  "egg_group": "mineral"
  },
  "featherwisp": {
   "name": "Featherwisp",
@@ -130,7 +173,14 @@
   "types": [
    "Wind"
   ],
-  "habitat": "Open meadows on breezy days."
+  "habitat": "Open meadows on breezy days.",
+  "evolutions": [
+   {
+    "into": "skylance",
+    "level": 16
+   }
+  ],
+  "egg_group": "flying"
  },
  "mirewig": {
   "name": "Mirewig",
@@ -154,7 +204,8 @@
    "Shadow",
    "Nature"
   ],
-  "habitat": "Damp tall grass, more at night."
+  "habitat": "Damp tall grass, more at night.",
+  "egg_group": "amorphous"
  },
  "glimmoth": {
   "name": "Glimmoth",
@@ -175,7 +226,8 @@
   "types": [
    "Light"
   ],
-  "habitat": "Route 1 at night, and the Whispering Hollow."
+  "habitat": "Route 1 at night, and the Whispering Hollow.",
+  "egg_group": "flying"
  },
  "thornback": {
   "name": "Thornback",
@@ -198,7 +250,8 @@
    "Nature",
    "Earth"
   ],
-  "habitat": "Hedges and thickets on Route 1."
+  "habitat": "Hedges and thickets on Route 1.",
+  "egg_group": "field"
  },
  "oakhorn": {
   "name": "Oakhorn",
@@ -222,7 +275,8 @@
    "Nature",
    "Earth"
   ],
-  "habitat": "Guardian of the Thornweave clan."
+  "habitat": "Guardian of the Thornweave clan.",
+  "egg_group": "field"
  },
  "sparkit": {
   "name": "Sparkit",
@@ -244,7 +298,15 @@
    "9": "bolt_dash"
   },
   "desc": "A static-charged squirrel that only comes out in thunderstorms.",
-  "habitat": "Route 1, only while it rains."
+  "habitat": "Route 1, only while it rains.",
+  "evolutions": [
+   {
+    "into": "voltail",
+    "level": 14,
+    "weather": "rain"
+   }
+  ],
+  "egg_group": "field"
  },
  "lumifawn": {
   "name": "Lumifawn",
@@ -268,6 +330,462 @@
    "13": "hex_ripple"
   },
   "desc": "A shy fawn whose spots glow like lanterns. Very rarely seen.",
-  "habitat": "Deep in the Whispering Hollow."
+  "habitat": "Deep in the Whispering Hollow.",
+  "egg_group": "none"
+ },
+ "grovewarden": {
+  "name": "Grovewarden",
+  "types": [
+   "Nature",
+   "Light"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 64,
+   "def": 74,
+   "spd": 52,
+   "int": 70
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "bump",
+   "3": "leaf_flick",
+   "7": "bramble_lash",
+   "12": "glimmer",
+   "16": "root_slam",
+   "22": "dawn_ray"
+  },
+  "desc": "A patient guardian that grew from a well-loved Mossling. Flowers open where it walks.",
+  "habitat": "Raised, not found. Evolves from a loyal Mossling by day.",
+  "egg_group": "plant"
+ },
+ "mossfang": {
+  "name": "Mossfang",
+  "types": [
+   "Nature",
+   "Shadow"
+  ],
+  "stats": {
+   "hp": 64,
+   "atk": 78,
+   "def": 58,
+   "spd": 70,
+   "int": 56
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "bump",
+   "3": "leaf_flick",
+   "7": "bramble_lash",
+   "12": "toxic_fang",
+   "17": "shadow_pounce"
+  },
+  "desc": "A Mossling hardened by night battles. Its moss hides sharp, dark thorns.",
+  "habitat": "Raised, not found. Evolves from a battle-tested Mossling at night.",
+  "egg_group": "plant"
+ },
+ "tidefin": {
+  "name": "Tidefin",
+  "types": [
+   "Water"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 72,
+   "def": 64,
+   "spd": 64,
+   "int": 66
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "bump",
+   "3": "splash_jab",
+   "8": "riptide",
+   "14": "tidal_crash"
+  },
+  "desc": "Rides river currents for fun and can outswim a gull.",
+  "habitat": "Raised, not found. Evolves from Puddlefin.",
+  "egg_group": "water"
+ },
+ "blazetail": {
+  "name": "Blazetail",
+  "types": [
+   "Fire"
+  ],
+  "stats": {
+   "hp": 64,
+   "atk": 78,
+   "def": 58,
+   "spd": 74,
+   "int": 62
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "nibble",
+   "3": "spark_nip",
+   "8": "flare_tail",
+   "14": "inferno"
+  },
+  "desc": "Its tail burns bright enough to light a whole camp.",
+  "habitat": "Raised, not found. Evolves from Cindertail.",
+  "egg_group": "field"
+ },
+ "rivercat": {
+  "name": "Rivercat",
+  "types": [
+   "Water",
+   "Nature"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 66,
+   "def": 60,
+   "spd": 76,
+   "int": 60
+  },
+  "catch_rate": 0.1,
+  "xp": 140,
+  "learnset": {
+   "1": "nibble",
+   "3": "splash_jab",
+   "8": "riptide",
+   "12": "bramble_lash"
+  },
+  "desc": "A sleek swimmer that naps on mossy rocks midstream.",
+  "habitat": "Evolves from Brookit when given a Tide Pearl.",
+  "egg_group": "field"
+ },
+ "voltail": {
+  "name": "Voltail",
+  "types": [
+   "Lightning",
+   "Wind"
+  ],
+  "stats": {
+   "hp": 58,
+   "atk": 70,
+   "def": 52,
+   "spd": 88,
+   "int": 66
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "static_tap",
+   "5": "gust_peck",
+   "9": "bolt_dash",
+   "14": "cyclone",
+   "18": "thunderclap"
+  },
+  "desc": "Storm clouds follow it. It is said to be born in the first rain of spring.",
+  "habitat": "Evolves from Sparkit during rain.",
+  "egg_group": "field"
+ },
+ "skylance": {
+  "name": "Skylance",
+  "types": [
+   "Wind"
+  ],
+  "stats": {
+   "hp": 60,
+   "atk": 76,
+   "def": 54,
+   "spd": 92,
+   "int": 58
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "gust_peck",
+   "6": "cyclone",
+   "16": "gale_lance"
+  },
+  "desc": "Dives from the clouds faster than the eye can follow.",
+  "habitat": "Evolves from Featherwisp.",
+  "egg_group": "flying"
+ },
+ "bouldrum": {
+  "name": "Bouldrum",
+  "types": [
+   "Earth"
+  ],
+  "stats": {
+   "hp": 82,
+   "atk": 76,
+   "def": 92,
+   "spd": 30,
+   "int": 48
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "bump",
+   "3": "pebble_toss",
+   "9": "boulder_roll"
+  },
+  "desc": "Drums its stone belly to call the herd. The ground hums back.",
+  "habitat": "Evolves from Pebblot.",
+  "egg_group": "mineral"
+ },
+ "shellby": {
+  "name": "Shellby",
+  "types": [
+   "Water",
+   "Earth"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 46,
+   "def": 66,
+   "spd": 30,
+   "int": 40
+  },
+  "catch_rate": 0.4,
+  "xp": 70,
+  "learnset": {
+   "1": "bump",
+   "4": "splash_jab",
+   "8": "pebble_toss",
+   "13": "riptide"
+  },
+  "desc": "Carries its house everywhere and never loses its way home.",
+  "habitat": "Sandy beaches of Saltwind Coast.",
+  "egg_group": "water",
+  "evolutions": [
+   {
+    "into": "barnaclaw",
+    "level": 18
+   }
+  ]
+ },
+ "barnaclaw": {
+  "name": "Barnaclaw",
+  "types": [
+   "Water",
+   "Earth"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 78,
+   "def": 88,
+   "spd": 36,
+   "int": 50
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "bump",
+   "4": "splash_jab",
+   "8": "pebble_toss",
+   "13": "riptide",
+   "18": "boulder_roll"
+  },
+  "desc": "Barnacles cover its huge claw. Older ones host whole tide pools on their backs.",
+  "habitat": "Evolves from Shellby.",
+  "egg_group": "water"
+ },
+ "gullwisp": {
+  "name": "Gullwisp",
+  "types": [
+   "Wind",
+   "Water"
+  ],
+  "stats": {
+   "hp": 44,
+   "atk": 48,
+   "def": 40,
+   "spd": 70,
+   "int": 46
+  },
+  "catch_rate": 0.45,
+  "xp": 68,
+  "learnset": {
+   "1": "gust_peck",
+   "5": "splash_jab",
+   "10": "cyclone"
+  },
+  "desc": "Steals snacks from fishing boats, then apologizes with a song.",
+  "habitat": "Over the waves of Saltwind Coast and Gull Isle.",
+  "egg_group": "flying"
+ },
+ "coralyn": {
+  "name": "Coralyn",
+  "types": [
+   "Water",
+   "Light"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 40,
+   "def": 58,
+   "spd": 44,
+   "int": 62
+  },
+  "catch_rate": 0.35,
+  "xp": 80,
+  "learnset": {
+   "1": "glimmer",
+   "4": "splash_jab",
+   "9": "radiant_burst",
+   "14": "riptide"
+  },
+  "desc": "Glows softly in shallow water so lost swimmers can find the shore.",
+  "habitat": "Warm shallows around Saltreach.",
+  "egg_group": "water"
+ },
+ "driftjelly": {
+  "name": "Driftjelly",
+  "types": [
+   "Water",
+   "Arcane"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 38,
+   "def": 48,
+   "spd": 40,
+   "int": 72
+  },
+  "catch_rate": 0.3,
+  "xp": 85,
+  "learnset": {
+   "1": "mystic_pulse",
+   "5": "splash_jab",
+   "11": "hex_ripple"
+  },
+  "desc": "Drifts where the tide takes it. Sailors say it dreams of old sunken towns.",
+  "habitat": "Tidal grass at night, Saltwind Coast.",
+  "egg_group": "amorphous"
+ },
+ "saltpup": {
+  "name": "Saltpup",
+  "types": [
+   "Water"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 52,
+   "def": 44,
+   "spd": 56,
+   "int": 42
+  },
+  "catch_rate": 0.45,
+  "xp": 64,
+  "learnset": {
+   "1": "nibble",
+   "4": "splash_jab",
+   "9": "riptide"
+  },
+  "desc": "A playful pup that barks at waves and loses every time.",
+  "habitat": "Beaches and docks of Saltreach.",
+  "egg_group": "field",
+  "evolutions": [
+   {
+    "into": "seahound",
+    "level": 16
+   }
+  ]
+ },
+ "seahound": {
+  "name": "Seahound",
+  "types": [
+   "Water"
+  ],
+  "stats": {
+   "hp": 76,
+   "atk": 74,
+   "def": 62,
+   "spd": 66,
+   "int": 52
+  },
+  "catch_rate": 0.1,
+  "xp": 150,
+  "learnset": {
+   "1": "nibble",
+   "4": "splash_jab",
+   "9": "riptide",
+   "16": "tidal_crash"
+  },
+  "desc": "Guards fishing villages through the stormy season.",
+  "habitat": "Evolves from Saltpup.",
+  "egg_group": "field"
+ },
+ "frostfin": {
+  "name": "Frostfin",
+  "types": [
+   "Ice",
+   "Water"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 56,
+   "def": 50,
+   "spd": 58,
+   "int": 54
+  },
+  "catch_rate": 0.3,
+  "xp": 82,
+  "learnset": {
+   "1": "frost_nip",
+   "5": "splash_jab",
+   "10": "glacier_crash"
+  },
+  "desc": "Swims down from northern seas on cold nights. Leaves a trail of frost on the water.",
+  "habitat": "Night shores of Gull Isle.",
+  "egg_group": "water"
+ },
+ "kelpling": {
+  "name": "Kelpling",
+  "types": [
+   "Nature",
+   "Water"
+  ],
+  "stats": {
+   "hp": 48,
+   "atk": 44,
+   "def": 52,
+   "spd": 46,
+   "int": 50
+  },
+  "catch_rate": 0.45,
+  "xp": 62,
+  "learnset": {
+   "1": "leaf_flick",
+   "5": "splash_jab",
+   "10": "bramble_lash"
+  },
+  "desc": "A bundle of kelp that dries itself in the sun and gets crunchy.",
+  "habitat": "Seaweed beds of Saltwind Coast.",
+  "egg_group": "plant"
+ },
+ "tidewyrm": {
+  "name": "Tidewyrm",
+  "types": [
+   "Water",
+   "Shadow"
+  ],
+  "stats": {
+   "hp": 78,
+   "atk": 82,
+   "def": 70,
+   "spd": 72,
+   "int": 80
+  },
+  "catch_rate": 0.08,
+  "xp": 220,
+  "learnset": {
+   "1": "bog_spit",
+   "3": "splash_jab",
+   "8": "toxic_fang",
+   "12": "riptide",
+   "18": "tidal_crash"
+  },
+  "desc": "A rare sea serpent from the trenches beyond Gull Isle. It surfaces only under the moon.",
+  "habitat": "Deep water off Gull Isle, at night. Very rare.",
+  "egg_group": "none"
  }
 }

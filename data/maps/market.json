@@ -1,0 +1,51 @@
+{
+ "name": "Saltreach market",
+ "outdoor": false,
+ "tiles": [
+  "##########",
+  "#__CCCC__#",
+  "#L______L#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "####D#####"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "saltreach",
+   "tx": 25,
+   "ty": 5,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "shopkeeper",
+   "sprite": "keeper",
+   "x": 4,
+   "y": 0,
+   "facing": "down",
+   "action": "shop",
+   "stock": [
+    {
+     "item": "nets",
+     "name": "5 hand nets",
+     "qty": 5,
+     "price": 40
+    },
+    {
+     "item": "tide_pearl",
+     "name": "Tide Pearl",
+     "qty": 1,
+     "price": 250
+    }
+   ],
+   "dialog": [
+    "Welcome to the market! Fresh nets, finest pearls."
+   ]
+  }
+ ]
+}

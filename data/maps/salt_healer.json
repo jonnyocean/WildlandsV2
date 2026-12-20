@@ -1,0 +1,37 @@
+{
+ "name": "Saltreach healer",
+ "outdoor": false,
+ "tiles": [
+  "##########",
+  "#__CCCC__#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "#________#",
+  "####D#####"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "saltreach",
+   "tx": 5,
+   "ty": 5,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "healer2",
+   "sprite": "healer",
+   "x": 4,
+   "y": 0,
+   "facing": "down",
+   "action": "heal",
+   "dialog": [
+    "Welcome! Sea air is good for creatures, but rest is better."
+   ]
+  }
+ ]
+}

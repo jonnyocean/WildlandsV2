@@ -1,0 +1,49 @@
+{
+ "name": "Saltreach daycare",
+ "outdoor": false,
+ "tiles": [
+  "##########",
+  "#__CCCC__#",
+  "#________#",
+  "#________#",
+  "#rr______#",
+  "#rr______#",
+  "#________#",
+  "####D#####"
+ ],
+ "warps": [
+  {
+   "x": 4,
+   "y": 7,
+   "to": "saltreach",
+   "tx": 6,
+   "ty": 12,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "daycare_keeper",
+   "sprite": "keeper",
+   "x": 4,
+   "y": 0,
+   "facing": "down",
+   "action": "daycare",
+   "dialog": [
+    "Welcome to the daycare! Leave two creatures with us and we'll look after them.",
+    "If they get along, you may find an egg waiting!"
+   ]
+  },
+  {
+   "id": "daycare_helper",
+   "sprite": "villager",
+   "x": 7,
+   "y": 4,
+   "facing": "left",
+   "dialog": [
+    "Creatures of the same kind of family get along best. Field creatures with field creatures, water with water.",
+    "Babies take after their parents. Sometimes one hatches in a rare color!"
+   ]
+  }
+ ]
+}

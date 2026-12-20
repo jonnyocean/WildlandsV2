@@ -26,13 +26,16 @@ func _init() -> void:
 	test_battle_flow()
 	test_save_roundtrip()
 	test_party_overflow()
+	test_evolution()
+	test_breeding()
+	test_items_and_coins()
 	print("%d passed, %d failed" % [passes, failures])
 	gd.free()
 	quit(1 if failures > 0 else 0)
 
 
 func test_data() -> void:
-	check(gd.creatures.size() == 12, "12 creatures")
+	check(gd.creatures.size() == 30, "30 creatures")
 	check(gd.types.size() == 11, "10 affinities plus Neutral")
 	for id in gd.creatures:
 		var c: Dictionary = gd.creatures[id]
@@ -43,6 +46,9 @@ func test_data() -> void:
 		for lvl in c.learnset:
 			check(gd.moves.has(c.learnset[lvl]), "%s move %s exists" % [id, c.learnset[lvl]])
 		check(FileAccess.file_exists("res://assets/creatures/%s_battle.png" % id), "%s battle art" % id)
+		check(c.has("egg_group"), "%s has an egg group" % id)
+		for e in c.get("evolutions", []):
+			check(gd.creatures.has(e.into), "%s evolves into a known species %s" % [id, e.into])
 	for m in gd.maps:
 		var tiles: Array = gd.maps[m].tiles
 		for row in tiles:
@@ -218,6 +224,20 @@ func test_save_roundtrip() -> void:
 	check(gs2.party.size() == 1 and gs2.party[0].species == "glimmoth", "party survives save")
 	check(gs2.flag("has_starter"), "flags survive save")
 	check(gs2.pos == Vector2i(9, 3), "position survives save")
+	gs.coins = 123
+	gs.add_item("tide_pearl")
+	gs.party[0].wins = 7
+	gs.party[0].variant = true
+	gs.daycare = [Creature.create(gd, "saltpup", 9)]
+	gs.eggs = [{"species": "shellby", "potential": 4, "personality": "playful", "move": "", "variant": false, "steps": 12}]
+	var gs3: Node = load("res://scripts/game_state.gd").new()
+	gs3.from_dict(JSON.parse_string(JSON.stringify(gs.to_dict())), gd)
+	check(gs3.coins == 123, "coins survive save")
+	check(gs3.item_count("tide_pearl") == 1, "items survive save")
+	check(gs3.party[0].wins == 7 and gs3.party[0].variant, "wins and variant survive save")
+	check(gs3.daycare.size() == 1 and gs3.daycare[0].species == "saltpup", "daycare survives save")
+	check(gs3.eggs.size() == 1 and int(gs3.eggs[0].steps) == 12, "eggs survive save")
+	gs3.free()
 	gs.free()
 	gs2.free()
 
@@ -228,4 +248,91 @@ func test_party_overflow() -> void:
 		gs.add_creature(Creature.create(gd, "pebblot", 3))
 	check(gs.add_creature(Creature.create(gd, "brookit", 3)) == "box", "7th creature goes to the ranch")
 	check(gs.box.size() == 1 and gs.party.size() == 6, "nothing lost")
+	gs.free()
+
+
+func test_evolution() -> void:
+	var day := {"night": false, "weather": "clear", "item": ""}
+	var night := {"night": true, "weather": "clear", "item": ""}
+	var m := Creature.create(gd, "mossling", 11)
+	m.loyalty = 80
+	check(Evolution.ready_into(m, day) == "", "no evolution below the level")
+	m.level = 12
+	check(Evolution.ready_into(m, day) == "grovewarden", "loyal Mossling by day becomes Grovewarden")
+	check(Evolution.ready_into(m, night) == "", "night Mossling needs wins first")
+	m.wins = 10
+	check(Evolution.ready_into(m, night) == "mossfang", "battle-tested Mossling at night becomes Mossfang")
+	m.loyalty = 30
+	check(Evolution.ready_into(m, day) == "", "a Mossling that isn't loyal doesn't become Grovewarden")
+	var b := Creature.create(gd, "brookit", 30)
+	check(Evolution.ready_into(b, day) == "", "Brookit never evolves without its item")
+	check(Evolution.ready_into(b, {"item": "tide_pearl"}) == "rivercat", "Tide Pearl evolves Brookit")
+	check(Evolution.ready_into(m, {"item": "tide_pearl"}) == "", "Tide Pearl does nothing for Mossling")
+	var s := Creature.create(gd, "sparkit", 15)
+	check(Evolution.ready_into(s, day) == "", "Sparkit needs rain")
+	check(Evolution.ready_into(s, {"weather": "rain"}) == "voltail", "Sparkit evolves in the rain")
+	var p := Creature.create(gd, "puddlefin", 14)
+	p.hp -= 5
+	var lines := Evolution.evolve(p, "tidefin")
+	check(p.species == "tidefin" and lines.size() >= 1, "evolve changes species")
+	check(p.hp == p.max_hp() - 5, "evolving keeps damage taken")
+	check(p.moves.has("tidal_crash"), "evolving learns the new form's move at this level")
+	check(Evolution.base_of(gd, "barnaclaw") == "shellby", "base form of Barnaclaw")
+	check(Evolution.base_of(gd, "mossfang") == "mossling", "base form of Mossfang")
+	check(Evolution.base_of(gd, "gullwisp") == "gullwisp", "a species with no line is its own base")
+	check(Evolution.hints(gd, "mossling").size() == 2, "Mossling has two branches")
+	# battle wins count toward evolutions
+	var hero := Creature.create(gd, "mossling", 20)
+	var eng := BattleEngine.new(gd, [hero], [Creature.create(gd, "pebblot", 2)], true, 3)
+	var res := ""
+	for i in 20:
+		for ev in eng.player_action({"type": "move", "move": hero.moves[0]}):
+			if ev.t == "end":
+				res = ev.result
+		if eng.over:
+			break
+	check(res == "win" and hero.wins == 1, "a knockout adds a win")
+
+
+func test_breeding() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var a := Creature.create(gd, "seahound", 20, rng)
+	var b := Creature.create(gd, "saltpup", 10, rng)
+	a.potential = 5
+	b.potential = 2
+	check(Breeding.incompatible_reason(a, b) == "", "same egg group can breed")
+	check(Breeding.incompatible_reason(a, Creature.create(gd, "shellby", 5)) != "", "different groups can't breed")
+	check(Breeding.incompatible_reason(a, Creature.create(gd, "tidewyrm", 5)) != "", "rare creatures don't breed")
+	var egg := Breeding.make_egg(gd, a, b, rng)
+	check(egg.species == "saltpup", "egg is the first form of the line")
+	check(int(egg.potential) == 5, "egg inherits the higher Potential")
+	var variants := 0
+	for i in 2000:
+		if Breeding.make_egg(gd, a, b, rng).variant:
+			variants += 1
+	check(variants > 10 and variants < 70, "bred variants are about 1 in 64 (%d of 2000)" % variants)
+	var baby := Breeding.hatch(gd, egg, rng)
+	check(baby.level == 1 and baby.species == "saltpup" and baby.loyalty == 50, "hatchling")
+	check(baby.hp == baby.max_hp(), "hatchling is healthy")
+	var gs: Node = load("res://scripts/game_state.gd").new()
+	gs.daycare = [a, b]
+	for i in Breeding.DAYCARE_STEPS:
+		gs.tick_breeding(gd, rng)
+	check(gs.egg_waiting, "daycare finds an egg after enough steps")
+	egg.steps = 2
+	gs.eggs = [egg]
+	check(gs.tick_breeding(gd, rng).is_empty(), "egg not ready yet")
+	var hatched: Array = gs.tick_breeding(gd, rng)
+	check(hatched.size() == 1 and gs.eggs.is_empty(), "egg hatches when its steps run out")
+	gs.free()
+
+
+func test_items_and_coins() -> void:
+	var gs: Node = load("res://scripts/game_state.gd").new()
+	gs.add_item("tide_pearl", 2)
+	gs.add_item("tide_pearl", -1)
+	check(gs.item_count("tide_pearl") == 1, "item counts add up")
+	gs.add_item("tide_pearl", -1)
+	check(not gs.items.has("tide_pearl"), "used-up items disappear")
 	gs.free()

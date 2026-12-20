@@ -1,0 +1,98 @@
+{
+ "name": "Tidecallers clan hall",
+ "outdoor": false,
+ "tiles": [
+  "##############",
+  "#____________#",
+  "#___~~rr~~___#",
+  "#___~~==~~___#",
+  "#___~~==~~___#",
+  "#___~~==~~___#",
+  "#____________#",
+  "#____________#",
+  "#____________#",
+  "######D#######"
+ ],
+ "warps": [
+  {
+   "x": 6,
+   "y": 9,
+   "to": "saltreach",
+   "tx": 15,
+   "ty": 4,
+   "facing": "down"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "marin",
+   "sprite": "marin",
+   "x": 6,
+   "y": 1,
+   "facing": "down",
+   "action": "leader",
+   "leader": {
+    "name": "Marin",
+    "flag": "beat_marin",
+    "requires": "beat_rowan",
+    "insignia": "TIDECALLER INSIGNIA",
+    "trial": {
+     "kind": "affinities",
+     "count": 4
+    },
+    "coins": 400,
+    "team": [
+     [
+      "saltpup",
+      12
+     ],
+     [
+      "shellby",
+      13
+     ],
+     [
+      "coralyn",
+      13
+     ],
+     [
+      "tidefin",
+      15
+     ]
+    ],
+    "win": [
+     "The tide turns for you today.",
+     "You read the water well. Take the Tidecaller insignia.",
+     "You received the TIDECALLER INSIGNIA!",
+     "This is the end of the Wildreach vertical slice. Thanks for playing! Gull Isle still hides a few secrets."
+    ]
+   },
+   "dialog": [
+    "I'm Marin. The Tidecallers read the sea the way others read a book.",
+    "Water bends around anything. A good team does the same."
+   ],
+   "trial": [
+    "A team of one kind breaks like a wave on rock.",
+    "Bring me a team with four different affinities, and then we'll talk."
+   ],
+   "challenge": [
+    "Four affinities. You've been paying attention.",
+    "Let's see if your team can swim with the current!"
+   ],
+   "after": [
+    "Come back when the Frostguard ice melts. I hear the road north is opening.",
+    "Until then, keep exploring. Gull Isle holds more than gulls."
+   ]
+  },
+  {
+   "id": "tide1",
+   "sprite": "villager",
+   "x": 2,
+   "y": 7,
+   "facing": "right",
+   "dialog": [
+    "Marin's Tidefin is fierce. Nature and Lightning hit water hard.",
+    "And watch out: Shellby is half Earth, so Lightning won't touch it."
+   ]
+  }
+ ]
+}

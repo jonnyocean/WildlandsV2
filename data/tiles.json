@@ -18,7 +18,12 @@
   "counter",
   "bridge",
   "bramble",
-  "shelf"
+  "shelf",
+  "sand",
+  "palm",
+  "rock",
+  "dock",
+  "seagrass"
  ],
  "legend": {
   ".": "grass",
@@ -38,7 +43,12 @@
   "C": "counter",
   "=": "bridge",
   "B": "bramble",
-  "L": "shelf"
+  "L": "shelf",
+  "s": "sand",
+  "P": "palm",
+  "O": "rock",
+  "-": "dock",
+  "k": "seagrass"
  },
  "solid": [
   "tree",
@@ -50,6 +60,12 @@
   "inwall",
   "counter",
   "bramble",
-  "shelf"
+  "shelf",
+  "palm",
+  "rock"
+ ],
+ "encounter_tiles": [
+  "tallgrass",
+  "seagrass"
  ]
 }

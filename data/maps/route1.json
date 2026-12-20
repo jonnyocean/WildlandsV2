@@ -13,7 +13,7 @@
   "T....TT.........,,.....,,.....~~~~~~...T",
   "T...TTTT.......,,.......,.....~~~~~~...T",
   "T..............,........,.....~~~~~~...T",
-  "T..\"\"\"\"\"\"\".....,........,,,,,,=====,,,.T",
+  "T..\"\"\"\"\"\"\".....,........,,,,,,=====,,,.,",
   "T..\"\"\"\"\"\"\".....,..............~~~~~~...T",
   "T..\"\"\"\"\"\"\".....,,,............~~~~~~...T",
   "T..\"\"\"\"\"\"\".......,,...........*........T",
@@ -56,6 +56,19 @@
    "deny": [
     "A wall of thick brambles. Something smells sweet behind it..."
    ]
+  },
+  {
+   "x": 39,
+   "y": 10,
+   "to": "route2",
+   "tx": 1,
+   "ty": 8,
+   "facing": "right",
+   "require": "beat_rowan",
+   "deny": [
+    "A ranger blocks the road.",
+    "\"The coast road is for clan-tested tamers only. Earn the Thornweave insignia first.\""
+   ]
   }
  ],
  "signs": [
@@ -65,7 +78,7 @@
    "text": [
     "ROUTE 1",
     "Hollowmere is south.",
-    "The road north to Saltreach is still flooded."
+    "Saltwind Coast and Saltreach are east."
    ]
   }
  ],
@@ -128,8 +141,8 @@
    "y": 1,
    "facing": "down",
    "dialog": [
-    "The bridge east was washed out in the last storm.",
-    "Saltreach will have to wait. For now, catch what you can here!"
+    "The coast road east goes to Saltreach, home of the Tidecallers.",
+    "Rangers only let clan-tested tamers through. Beat Rowan first!"
    ]
   }
  ],

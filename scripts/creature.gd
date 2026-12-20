@@ -4,6 +4,7 @@ extends RefCounted
 ## Attributes: Health, Attack, Defense, Speed, Intelligence (species base stats,
 ## scaled by level and Potential, nudged by personality), plus Loyalty and Potential.
 
+const WILD_VARIANT_ODDS := 256   # 1 in 256 wild creatures has a rare color
 const PERSONALITIES := ["aggressive", "timid", "playful", "stubborn", "loyal", "curious", "lazy"]
 
 var species: String
@@ -15,6 +16,8 @@ var loyalty: int = 20        # 0..100
 var potential: int = 3       # 1..5 stars
 var personality: String = "loyal"
 var moves: Array = []
+var wins: int = 0            # enemies this creature helped defeat (some evolutions need them)
+var variant: bool = false    # rare color variant
 var data: Node
 
 
@@ -31,6 +34,7 @@ static func create(game_data: Node, species_id: String, lvl: int, rng: RandomNum
 	c.personality = PERSONALITIES[r.randi_range(0, PERSONALITIES.size() - 1)]
 	c.moves = c.moves_for_level(lvl)
 	c.hp = c.max_hp()
+	c.variant = r.randi_range(1, Creature.WILD_VARIANT_ODDS) == 1
 	return c
 
 
@@ -109,12 +113,18 @@ func stars() -> String:
 
 ## The last four moves learned at or below lvl.
 func moves_for_level(lvl: int) -> Array:
+	return Creature.moves_known_at(data, species, lvl)
+
+
+## The last four moves a species knows at lvl.
+static func moves_known_at(game_data: Node, species_id: String, lvl: int) -> Array:
+	var learnset: Dictionary = game_data.creatures[species_id].learnset
 	var learned: Array = []
-	var levels: Array = info().learnset.keys().map(func(k): return int(k))
+	var levels: Array = learnset.keys().map(func(k): return int(k))
 	levels.sort()
 	for l in levels:
 		if l <= lvl:
-			learned.append(info().learnset[str(l)])
+			learned.append(learnset[str(l)])
 	return learned.slice(max(0, learned.size() - 4))
 
 
@@ -139,7 +149,8 @@ func gain_xp(amount: int) -> Array:
 
 func to_dict() -> Dictionary:
 	return {"species": species, "nickname": nickname, "level": level, "xp": xp, "hp": hp,
-		"loyalty": loyalty, "potential": potential, "personality": personality, "moves": moves}
+		"loyalty": loyalty, "potential": potential, "personality": personality, "moves": moves,
+		"wins": wins, "variant": variant}
 
 
 static func from_dict(game_data: Node, d: Dictionary) -> Creature:
@@ -154,6 +165,8 @@ static func from_dict(game_data: Node, d: Dictionary) -> Creature:
 	c.loyalty = int(d.get("loyalty", 20 + int(d.get("bond", 0)) * 5))
 	c.potential = int(d.get("potential", 3))
 	c.personality = d.get("personality", "loyal")
+	c.wins = int(d.get("wins", 0))
+	c.variant = bool(d.get("variant", false))
 	c.moves = d.moves.filter(func(m): return game_data.moves.has(m))
 	if c.moves.is_empty():
 		c.moves = c.moves_for_level(c.level)
