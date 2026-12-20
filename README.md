@@ -9,9 +9,18 @@ A cozy pixel-art creature-taming RPG, built in Godot 4.8.
 Controls: arrows or WASD to move, Enter/Space/Z to talk and confirm, Esc or M for the team menu and saving. Controllers work too.
 
 ## What's in this build
-Hollowmere village, Route 1, 10 creatures, starter choice, turn-based battles with the Focus bar,
-net catching with a timing ring, day and night (Glimmoths only at night), the Grove clan trial
-(net 3 wild creatures) and the clan leader Rowan, autosave on every door plus manual save.
+- Hollowmere (Verdant Vale), Route 1, a research center and the hidden Whispering Hollow.
+- 12 creatures across the 10 affinities (Fire, Water, Earth, Wind, Lightning, Ice, Nature, Shadow,
+  Light, Arcane), some with two. Each has Health, Attack, Defense, Speed, Intelligence, Loyalty and
+  Potential (1-5 stars), plus a personality.
+- Capture then tame: weaken, net (timing ring), then win its trust in a taming scene. Personality
+  decides which approaches work; how it goes sets starting Loyalty.
+- Creatures roam Route 1 in the open: packs, predators that chase prey, night-only and rain-only
+  species. Walk into one from behind for the first move. Tall grass still hides surprises.
+- Weather and time: rain boosts Water and weakens Fire, night boosts Shadow.
+- Field journal (from the menu) and research rewards. A Nature creature can sniff out the hidden hollow.
+- Turn-based battles with the Focus bar, Loyalty (low: may ignore orders; high: may hold on at 1 HP).
+- Thornweave clan trial (tame 3 wild creatures) and leader Rowan. Autosave on every door plus manual save.
 
 ## Where things live
 - `data/` creatures, moves, types, tiles and maps as JSON. Add content here, no code needed.

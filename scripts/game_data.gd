@@ -8,6 +8,8 @@ var moves: Dictionary = {}
 var creatures: Dictionary = {}
 var maps: Dictionary = {}
 var tiles: Dictionary = {}
+var personalities: Dictionary = {}
+var weather_boost: Dictionary = {}
 
 
 func _init() -> void:
@@ -19,11 +21,13 @@ func load_all() -> void:
 	types = t.types
 	beats = t.beats
 	type_colors = t.colors
+	weather_boost = t.get("weather_boost", {})
+	personalities = _read_json("res://data/personalities.json")
 	moves = _read_json("res://data/moves.json")
 	creatures = _read_json("res://data/creatures.json")
 	tiles = _read_json("res://data/tiles.json")
 	maps.clear()
-	for id in ["hollowmere", "route1", "healer_hut", "clan_hall", "home"]:
+	for id in ["hollowmere", "route1", "healer_hut", "clan_hall", "home", "research_center", "whispering_hollow"]:
 		maps[id] = _read_json("res://data/maps/%s.json" % id)
 
 
@@ -39,13 +43,23 @@ func _read_json(path: String) -> Variant:
 	return parsed
 
 
-## 2.0 if move_type beats defender_type, 0.5 if defender_type beats move_type, else 1.0.
-func type_multiplier(move_type: String, defender_type: String) -> float:
+## Multiplier of move_type against every one of the defender's affinities:
+## x2 for each it beats, x0.5 for each that beats it.
+func type_multiplier(move_type: String, defender_types: Array) -> float:
 	var mult := 1.0
-	if beats.get(move_type, []).has(defender_type):
-		mult *= 2.0
-	if beats.get(defender_type, []).has(move_type) and move_type != defender_type:
-		mult *= 0.5
+	for d in defender_types:
+		if beats.get(move_type, []).has(d):
+			mult *= 2.0
+		if beats.get(d, []).has(move_type) and move_type != d:
+			mult *= 0.5
+	return mult
+
+
+## Boost to a move's type from conditions such as "rain" or "night".
+func condition_boost(move_type: String, conditions: Array) -> float:
+	var mult := 1.0
+	for c in conditions:
+		mult *= float(weather_boost.get(c, {}).get(move_type, 1.0))
 	return mult
 
 

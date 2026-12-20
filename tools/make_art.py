@@ -201,6 +201,42 @@ CREATURES = {
         "................",
         "................",
     ]),
+    "sparkit": (["#1e2448", "#7a8ad8", "#5a66b0", "#b8c4f4", "#f8d840", "#f4f0e0"], [
+        "..........ooo...",
+        ".o..o....oaaao..",
+        "oao.oao..oacao..",
+        "oaaoaao.oaaaao..",
+        "oaaaaao.oaaao...",
+        "oacaaaaooaao....",
+        "oakwaakwoao.....",
+        "oakkaakkoo......",
+        "oaaaxaaaao......",
+        ".oaaaaaaao......",
+        ".oxaaaaxao......",
+        "..obaaaabo......",
+        "..obbbbbbo......",
+        "..obo..obo......",
+        "...o....o.......",
+        "................",
+    ]),
+    "lumifawn": (["#3a3020", "#c8a878", "#a08058", "#f0e0b8", "#f8f0a0", "#6aa84e"], [
+        ".yo........oy...",
+        "..yo......oy....",
+        "...oo....oo.....",
+        "....oaaaao......",
+        "...occaaaao.....",
+        "...oakwaakwo....",
+        "...oakkaakko....",
+        "....oaaaaao.....",
+        ".....oaaooooooo.",
+        ".....oaaxaaxaaao",
+        ".....oaaaaaaaxao",
+        ".....oaxaaxaaaao",
+        "......obaaaaaabo",
+        "......oao.oao.oo",
+        "......oo..oo....",
+        "................",
+    ]),
     "oakhorn": (["#2a2214", "#7a5a38", "#5a4028", "#5aa040", "#a8d870", "#f4f0e0"], [
         ".oo..........oo.",
         "oxxo........oxxo",
@@ -238,7 +274,7 @@ def make_creatures():
 # ---------------------------------------------------------------- tiles
 TILE_ORDER = [
     "grass", "path", "tallgrass", "tree", "water", "flowers", "roof", "wall",
-    "door", "fence", "floor", "inwall", "sign", "rug", "counter", "bridge",
+    "door", "fence", "floor", "inwall", "sign", "rug", "counter", "bridge", "bramble", "shelf",
 ]
 
 
@@ -358,6 +394,20 @@ def make_tiles():
             bridge.putpixel((xx, yy), hexc("#b08050") if yy % 4 else hexc("#7a5430"))
     tiles["bridge"] = bridge
 
+    br = tiles["grass"].copy()
+    br.alpha_composite(from_ascii([
+        "................", "...oo....oo.....", "..oaao..oaaoo...", ".oaabaooaabaao..", ".oabaaabaaabao..",
+        "oaaaxaaaaxaaaao.", "oabaaabaaabaaao.", "oaaaaaxaaaaxabo.", ".oabaaaaabaaao..", ".oaaxaabaaaxao..",
+        "..oaaaaaaaaao...", "...ooaaaaaoo....", ".....ooooo......", "................", "................", "................"],
+        {"o": hexc("#2a3a1c"), "a": hexc("#4a6a30"), "b": hexc("#3a5424"), "x": hexc("#a03050")}))
+    tiles["bramble"] = br
+    shelf = tiles["inwall"].copy()
+    for yy in range(2, 12):
+        for xx in range(1, 15):
+            shelf.putpixel((xx, yy), hexc("#6a4a2a") if yy in (2, 6, 11) or xx in (1, 14) else
+                           hexc(["#c85a4a", "#4a7ab8", "#e0c060", "#5a9a4a"][(xx // 3) % 4]))
+    tiles["shelf"] = shelf
+
     sheet = Image.new("RGBA", (16 * len(TILE_ORDER), 16))
     for i, name in enumerate(TILE_ORDER):
         sheet.paste(tiles[name], (i * 16, 0))
@@ -434,6 +484,7 @@ PEOPLE = {
     "healer": {"h": "#e890a8", "s": "#f0c8a0", "c": "#f4f0e8", "x": "#e05060", "p": "#d0c0b0", "f": "#7a5a40"},
     "villager": {"h": "#2a2420", "s": "#c89870", "c": "#c07a40", "x": "#f0e0a0", "p": "#5a5a40", "f": "#3a2a20"},
     "leader": {"h": "#2a4a24", "s": "#e0b088", "c": "#2e5a28", "x": "#d0b040", "p": "#3a3020", "f": "#2a1e14"},
+    "researcher": {"h": "#6a4a8a", "s": "#f0c8a0", "c": "#f4f0e8", "x": "#4a7ab8", "p": "#3a3a4a", "f": "#2a1e14"},
     "kid": {"h": "#c87a30", "s": "#f4d0a8", "c": "#e05a5a", "x": "#ffffff", "p": "#3a5a8a", "f": "#3a2a20"},
 }
 

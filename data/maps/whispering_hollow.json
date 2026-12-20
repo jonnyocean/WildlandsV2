@@ -1,0 +1,104 @@
+{
+ "name": "Whispering Hollow",
+ "outdoor": true,
+ "tiles": [
+  "TTTTTTTTTTTTTTTTTT",
+  "T*..\"\"\"\"..TT..*..T",
+  "T..\"\"\"\"\"\"......*.T",
+  "T..\"\"~~~\"\"..\"\"\"..T",
+  "T*..~~~~~..\"\"\"\"..T",
+  "T...~~~~...\"\"\"\"..T",
+  "T.*..~~.......,,,,",
+  "T......*..TT.....T",
+  "T.\"\"\"\".....TT..*.T",
+  "T.\"\"\"\"..*........T",
+  "T*...........*...T",
+  "TTTTTTTTTTTTTTTTTT"
+ ],
+ "warps": [
+  {
+   "x": 17,
+   "y": 6,
+   "to": "route1",
+   "tx": 1,
+   "ty": 14,
+   "facing": "right"
+  }
+ ],
+ "signs": [],
+ "encounters": {
+  "rate": 0.1,
+  "day": [
+   {
+    "species": "mossling",
+    "min": 4,
+    "max": 6,
+    "weight": 3
+   },
+   {
+    "species": "glimmoth",
+    "min": 4,
+    "max": 6,
+    "weight": 2
+   },
+   {
+    "species": "lumifawn",
+    "min": 6,
+    "max": 7,
+    "weight": 1
+   }
+  ],
+  "night": [
+   {
+    "species": "glimmoth",
+    "min": 4,
+    "max": 6,
+    "weight": 3
+   },
+   {
+    "species": "lumifawn",
+    "min": 6,
+    "max": 7,
+    "weight": 1
+   }
+  ]
+ },
+ "roamers": {
+  "count": 3,
+  "day": [
+   {
+    "species": "mossling",
+    "min": 4,
+    "max": 6,
+    "weight": 2
+   },
+   {
+    "species": "glimmoth",
+    "min": 4,
+    "max": 6,
+    "weight": 2
+   },
+   {
+    "species": "lumifawn",
+    "min": 6,
+    "max": 7,
+    "weight": 1
+   }
+  ],
+  "night": [
+   {
+    "species": "glimmoth",
+    "min": 4,
+    "max": 6,
+    "weight": 3
+   },
+   {
+    "species": "lumifawn",
+    "min": 6,
+    "max": 7,
+    "weight": 1
+   }
+  ]
+ },
+ "npcs": []
+}
