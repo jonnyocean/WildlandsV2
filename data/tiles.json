@@ -67,5 +67,42 @@
  "encounter_tiles": [
   "tallgrass",
   "seagrass"
- ]
+ ],
+ "variants": {
+  "grass": "random",
+  "path": "random",
+  "sand": "random",
+  "tallgrass": "random",
+  "flowers": "random",
+  "tree": "random",
+  "fence": "random",
+  "floor": "random",
+  "water": "shore",
+  "roof": "vertical",
+  "wall": "window",
+  "sign": "ground"
+ },
+ "overlays": {
+  "atlas": "res://assets/tiles/overlays.png",
+  "grass_like": [
+   "grass",
+   "tallgrass",
+   "flowers",
+   "tree",
+   "fence",
+   "bramble"
+  ],
+  "lip_onto": [
+   "path",
+   "sand",
+   "seagrass"
+  ],
+  "shadow_from": [
+   "tree",
+   "wall",
+   "door",
+   "inwall",
+   "shelf"
+  ]
+ }
 }

@@ -16,6 +16,7 @@ var roamers: Array = []         # wandering wild creatures, see _spawn_roamer
 var rain: RainLayer
 
 var layer: TileMapLayer
+var overlay_layers: Array = []  # soft grass edges (n, s, w, e) and drop shadows
 var player: Sprite2D
 var camera: Camera2D
 var tint: CanvasModulate
@@ -41,6 +42,12 @@ func _ready() -> void:
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tileset()
 	add_child(layer)
+	var ov_set := _build_overlay_tileset()
+	for i in 5:
+		var l := TileMapLayer.new()
+		l.tile_set = ov_set
+		add_child(l)
+		overlay_layers.append(l)
 	player = _make_person("player")
 	player.z_index = 2
 	add_child(player)
@@ -63,10 +70,85 @@ func _build_tileset() -> TileSet:
 	var src := TileSetAtlasSource.new()
 	src.texture = load(GameData.tiles.atlas)
 	src.texture_region_size = Vector2i(TILE, TILE)
+	var rows := int(src.texture.get_height() / TILE)
 	for i in GameData.tiles.order.size():
+		for v in rows:
+			src.create_tile(Vector2i(i, v))
+	ts.add_source(src, 0)
+	return ts
+
+
+func _build_overlay_tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TILE, TILE)
+	var src := TileSetAtlasSource.new()
+	src.texture = load(GameData.tiles.overlays.atlas)
+	src.texture_region_size = Vector2i(TILE, TILE)
+	for i in 5:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	return ts
+
+
+static func _hash(x: int, y: int) -> int:
+	return ((x * 73856093) ^ (y * 19349663) ^ 0x5bd1e995) & 0x7fffffff
+
+
+func _name_at(x: int, y: int) -> String:
+	if y < 0 or y >= tile_names.size() or x < 0 or x >= map_size.x:
+		return ""
+	return tile_names[y][x]
+
+
+## Which row of the tile sheet to draw: variety for ground, and roofs and
+## shorelines that follow their neighbors.
+func _variant(x: int, y: int, tname: String) -> int:
+	var h := _hash(x, y)
+	match GameData.tiles.get("variants", {}).get(tname, ""):
+		"random":
+			return h % 4
+		"shore":
+			var above := _name_at(x, y - 1)
+			if above != "" and not ["water", "bridge", "dock"].has(above):
+				return 1
+			return [0, 2, 3][h % 3]
+		"vertical":
+			var top := _name_at(x, y - 1) != tname
+			var bottom := _name_at(x, y + 1) != tname
+			return 3 if top and bottom else 1 if top else 2 if bottom else 0
+		"ground":
+			for n in [_name_at(x - 1, y), _name_at(x + 1, y), _name_at(x, y + 1)]:
+				if n == "sand":
+					return 1
+			return 0
+		"window":
+			var r := h % 5
+			return 1 if r < 2 else 2 if r == 2 else 0
+	return 0
+
+
+func _paint_cell(p: Vector2i) -> void:
+	var tname: String = tile_names[p.y][p.x]
+	layer.set_cell(p, 0, Vector2i(GameData.tiles.order.find(tname), _variant(p.x, p.y, tname)))
+
+
+func _paint_overlays() -> void:
+	for l in overlay_layers:
+		l.clear()
+	var ov: Dictionary = GameData.tiles.get("overlays", {})
+	var grassy: Array = ov.get("grass_like", [])
+	var onto: Array = ov.get("lip_onto", [])
+	var casters: Array = ov.get("shadow_from", [])
+	var dirs := [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
+	for y in map_size.y:
+		for x in map_size.x:
+			var here: String = tile_names[y][x]
+			if onto.has(here):
+				for i in 4:
+					if grassy.has(_name_at(x + dirs[i].x, y + dirs[i].y)):
+						overlay_layers[i].set_cell(Vector2i(x, y), 0, Vector2i(i, 0))
+			if not casters.has(here) and casters.has(_name_at(x, y - 1)) and here != "roof":
+				overlay_layers[4].set_cell(Vector2i(x, y), 0, Vector2i(4, 0))
 
 
 func _make_person(sprite_name: String) -> Sprite2D:
@@ -122,9 +204,12 @@ func load_map(id: String, at: Vector2i, face: String) -> void:
 			var ch: String = rows[y][x]
 			var tname: String = GameData.tiles.legend.get(ch, "grass")
 			row_names.append(tname)
-			layer.set_cell(Vector2i(x, y), 0, Vector2i(GameData.tiles.order.find(tname), 0))
 		tile_names.append(row_names)
+	for y in map_size.y:
+		for x in map_size.x:
+			_paint_cell(Vector2i(x, y))
 	_apply_secrets()
+	_paint_overlays()
 	_spawn_npcs()
 	_clear_roamers()
 	for i in map.get("roamers", {}).get("count", 0):
@@ -648,7 +733,7 @@ func _apply_secrets() -> void:
 			var p := Vector2i(int(sec.x), int(sec.y))
 			var tname: String = GameData.tiles.legend.get(sec.open_tile, "path")
 			tile_names[p.y][p.x] = tname
-			layer.set_cell(p, 0, Vector2i(GameData.tiles.order.find(tname), 0))
+			_paint_cell(p)
 
 
 func _try_secret(sec: Dictionary) -> void:
@@ -662,6 +747,7 @@ func _try_secret(sec: Dictionary) -> void:
 	if sec.has("item"):
 		GameState.add_item(sec.item)
 	_apply_secrets()
+	_paint_overlays()
 	await Dialogue.say(lines)
 	GameState.save_game()
 

@@ -586,6 +586,82 @@ CREATURES.update({
     ]),
 })
 
+def scale2x(rows):
+    """EPX / Scale2x on a character grid: doubles the size and rounds off
+    stair-step diagonals, so curves read as curves instead of blocks."""
+    h, w = len(rows), len(rows[0])
+
+    def at(x, y):
+        return rows[y][x] if 0 <= x < w and 0 <= y < h else "."
+    out = [[None] * (w * 2) for _ in range(h * 2)]
+    for y in range(h):
+        for x in range(w):
+            p = at(x, y)
+            a, b, c, d = at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            e0 = a if (c == a and c != d and a != b) else p
+            e1 = b if (a == b and a != c and b != d) else p
+            e2 = c if (d == c and d != b and c != a) else p
+            e3 = d if (b == d and b != a and d != c) else p
+            out[y * 2][x * 2], out[y * 2][x * 2 + 1] = e0, e1
+            out[y * 2 + 1][x * 2], out[y * 2 + 1][x * 2 + 1] = e2, e3
+    return out
+
+
+def mix(c1, c2, t):
+    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3)) + (255,)
+
+
+def refine(rows, pal):
+    """Turns a 16x16 sprite into a softer 32x32 one: smoothed curves, a thin
+    outline tinted by the color it wraps, light from the top left and a
+    darker underside."""
+    g = scale2x([r[:16].ljust(16, ".") for r in rows])
+    h, w = len(g), len(g[0])
+
+    def at(x, y):
+        return g[y][x] if 0 <= x < w and 0 <= y < h else "."
+    # thin the outline to one pixel: inner outline pixels take the fill color
+    thin = [row[:] for row in g]
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == "o" and all(at(x + dx, y + dy) != "." for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                near = [at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+                fill = [n for n in near if n not in ".o"]
+                thin[y][x] = max(set(fill), key=fill.count) if fill else "o"
+    g = thin
+    # eye shine: one pixel, not a 2x2 block
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == "w" and (at(x - 1, y) == "w" or at(x, y - 1) == "w"):
+                g[y][x] = "k"
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ys = [y for y in range(h) if any(ch != "." for ch in g[y])]
+    top, bottom = (min(ys), max(ys)) if ys else (0, h)
+    for y in range(h):
+        for x in range(w):
+            ch = g[y][x]
+            if ch == "." or ch not in pal:
+                continue
+            col = pal[ch]
+            if ch == "o":
+                fill = [at(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if at(x + dx, y + dy) not in ".o"]
+                if fill:
+                    inner = pal.get(max(set(fill), key=fill.count), col)
+                    lower = (y - top) / max(1, bottom - top)
+                    col = mix(mix(inner, (0, 0, 0), 0.62), pal["o"], 0.35 + 0.45 * lower)
+            elif ch in "abcxy":
+                edge_dr = at(x + 2, y + 2) in ".o" or at(x + 1, y + 3) in ".o"
+                edge_ul = at(x - 2, y - 2) in ".o" or at(x - 1, y - 3) in ".o"
+                if edge_dr and not edge_ul:
+                    col = mix(col, pal["b"] if ch == "a" else (0, 0, 0), 0.55 if ch == "a" else 0.18)
+                elif edge_ul and not edge_dr:
+                    col = mix(col, pal["c"] if ch == "a" else (255, 255, 255), 0.5 if ch == "a" else 0.2)
+                # soft vertical light falloff
+                col = mix(col, (40, 30, 60), 0.12 * max(0.0, (y - top) / max(1, bottom - top) - 0.5))
+            img.putpixel((x, y), col)
+    return img
+
+
 def make_creatures():
     for cid, (cols, rows) in CREATURES.items():
         o, a, b, c, x, y = cols
@@ -594,9 +670,10 @@ def make_creatures():
             "x": hexc(x), "y": hexc(y),
             "k": hexc("#1a1420"), "w": hexc("#ffffff"),
         }
-        img = from_ascii([r[:16].ljust(16, ".") for r in rows], pal)
-        save(img, "creatures", cid + ".png")  # 16x16 overworld / icon
-        save(img.resize((64, 64), Image.NEAREST), "creatures", cid + "_battle.png")
+        small = from_ascii([r[:16].ljust(16, ".") for r in rows], pal)
+        save(small, "creatures", cid + ".png")  # 16x16 overworld / icon
+        big = refine(rows, pal)                 # 32x32, shown at 4x in battle
+        save(big.resize((64, 64), Image.NEAREST), "creatures", cid + "_battle.png")
 
 
 # ---------------------------------------------------------------- tiles
@@ -618,9 +695,10 @@ def noise_tile(base, dots, seed, density=0.18):
 
 
 def make_tiles():
+    import tile_art  # the painted ground, trees and buildings live there
     tiles = {}
-    tiles["grass"] = noise_tile("#7cb85a", ["#6aa64c", "#8cc868"], 1)
-    tiles["path"] = noise_tile("#d8b884", ["#c8a470", "#e4c898"], 2)
+    tiles["grass"] = tile_art.grass(1)
+    tiles["path"] = tile_art.path(11)
     tg = tiles["grass"].copy()
     for bx in (1, 5, 9, 13):
         for by in (3, 10):
@@ -640,7 +718,7 @@ def make_tiles():
     for (wx, wy) in [(2, 3), (9, 6), (4, 11), (11, 13)]:
         for i in range(4):
             water.putpixel((wx + i, wy), hexc("#9ad0f0"))
-    tiles["water"] = water
+    tiles["water"] = tile_art.water(61)
     fl = tiles["grass"].copy()
     rnd = random.Random(7)
     for _ in range(6):
@@ -691,13 +769,13 @@ def make_tiles():
                 floor.putpixel((xx, yy), hexc("#a87a4a"))
             elif (xx + (yy // 4) * 6) % 12 == 0:
                 floor.putpixel((xx, yy), hexc("#a87a4a"))
-    tiles["floor"] = floor
+    floor = tiles["floor"] = tile_art.floor(81)
     inwall = Image.new("RGBA", (16, 16), hexc("#8a6a8a"))
     for xx in range(16):
         inwall.putpixel((xx, 12), hexc("#5a445a"))
         for yy in range(13, 16):
             inwall.putpixel((xx, yy), hexc("#6a4a34"))
-    tiles["inwall"] = inwall
+    tiles["inwall"] = tile_art.inwall()
     sign = tiles["grass"].copy()
     sign.alpha_composite(from_ascii(["................", "................", "..oooooooooooo..",
                                      "..owwwwwwwwwwo..", "..owttttttttwo..", "..owwwwwwwwwwo..",
@@ -738,9 +816,10 @@ def make_tiles():
     tiles["shelf"] = shelf
 
     # Tidewater
-    sand = noise_tile("#ecd8a0", ["#dcc488", "#f6e6b8"], 7)
+    sand = tile_art.sand(21)
     tiles["sand"] = sand
     palm = sand.copy()
+    tile_art.ground_shadow(palm, 8, 14, 5)
     palm.alpha_composite(from_ascii([
         "..oo.....oo.....", ".oaao...oaaoo...", "oaaaaooaaaaaao..", ".ooaaaaaaaooaao.", "...oaaxxaaao.oo.",
         "..oaaooyyoaao...", ".oao..oyyo.oao..", ".oo...oyyo..oo..", "......oyyo......", ".......oyyo.....",
@@ -748,6 +827,7 @@ def make_tiles():
         {"o": hexc("#2a3a1c"), "a": hexc("#5a9a3a"), "x": hexc("#8a5a2a"), "y": hexc("#a8784a"), "b": hexc("#c8b078")}))
     tiles["palm"] = palm
     rock = sand.copy()
+    tile_art.ground_shadow(rock, 8, 11, 7)
     rock.alpha_composite(from_ascii([
         "................", "................", ".....oooooo.....", "...ooccaaaaoo...", "..occaaaaaaaao..",
         "..ocaaaaaaabao..", ".oaaaaabaaaaabo.", ".oaabaaaaaabbbo.", ".obaaaaaabbbbbo.", ".obbaaabbbbbbbo.",
@@ -767,10 +847,7 @@ def make_tiles():
                 sg.putpixel((bx + 2, by + 4 - i // 2), hexc("#3a8a6a"))
     tiles["seagrass"] = sg
 
-    sheet = Image.new("RGBA", (16 * len(TILE_ORDER), 16))
-    for i, name in enumerate(TILE_ORDER):
-        sheet.paste(tiles[name], (i * 16, 0))
-    save(sheet, "tiles", "overworld.png")
+    tile_art.build(TILE_ORDER, tiles)
 
 
 # ---------------------------------------------------------------- characters
@@ -851,6 +928,29 @@ PEOPLE = {
 }
 
 
+def person_polish(img, rows, pal):
+    """Outline, a hair highlight and darker lower clothes, so people read
+    clearly against busy ground."""
+    w, h = img.size
+    out = img.copy()
+    for y in range(h):
+        for x in range(w):
+            ch = rows[y][x] if x < len(rows[y]) else "."
+            if ch == "h" and (y == 0 or rows[y - 1][x] != "h") and x % 3 != 0:
+                out.putpixel((x, y), mix(pal["h"], (255, 255, 255), 0.35))
+            if ch == "c" and y >= 10:
+                out.putpixel((x, y), mix(pal["c"], (0, 0, 0), 0.22))
+            if ch == "p" and y >= 13:
+                out.putpixel((x, y), mix(pal["p"], (0, 0, 0), 0.25))
+            if img.getpixel((x, y))[3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and img.getpixel((nx, ny))[3] > 0:
+                        out.putpixel((x, y), (42, 30, 28, 255))
+                        break
+    return out
+
+
 def make_people():
     for name, cols in PEOPLE.items():
         pal = {k: hexc(v) for k, v in cols.items()}
@@ -861,7 +961,7 @@ def make_people():
         sheet = Image.new("RGBA", (32, 64))
         for ri, rows in enumerate([PERSON_DOWN, PERSON_UP, PERSON_SIDE]):
             for fi, fr in enumerate([rows, walk_frame(rows)]):
-                img = from_ascii(fr, pal)
+                img = person_polish(from_ascii(fr, pal), fr, pal)
                 if ri == 2:
                     sheet.paste(img.transpose(Image.FLIP_LEFT_RIGHT), (fi * 16, 32))  # left
                     sheet.paste(img, (fi * 16, 48))  # right
@@ -913,6 +1013,9 @@ def make_ui():
         {"o": hexc("#6a5030"), "a": hexc("#f4ecd8"), "b": hexc("#d8c8a8"), "c": hexc("#ffffff"),
          "x": hexc("#6fb04e"), "y": hexc("#5a9ad8")})
     save(egg, "ui", "egg.png")
+    import tile_art
+    save(tile_art.battle_backdrop(False), "ui", "battle_day.png")
+    save(tile_art.battle_backdrop(True), "ui", "battle_night.png")
 
 
 
