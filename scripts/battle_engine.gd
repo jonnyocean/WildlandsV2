@@ -218,6 +218,7 @@ func _award_xp(defeated: Creature, ev: Array) -> void:
 	var share: int = max(1, amount / alive_participants.size())
 	for i in alive_participants:
 		var c: Creature = parties[0][i]
+		c.wins += 1
 		ev.append({"t": "xp", "s": "%s gained %d XP." % [c.display_name(), share]})
 		for msg in c.gain_xp(share):
 			ev.append({"t": "xp", "s": msg})

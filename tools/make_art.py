@@ -258,6 +258,410 @@ CREATURES = {
 }
 
 
+# Vertical slice creatures: evolutions and Tidewater species.
+CREATURES.update({
+    "grovewarden": (["#2d4a22", "#5e9e44", "#3f7a2e", "#a6d873", "#f4e070", "#e88fb0"], [
+        "....x..yy..x....",
+        "...xyx.oo.xyx...",
+        "....x.oaao.x....",
+        "...oooaaaaooo...",
+        "..occaaaaaaaao..",
+        ".occaaaaaaaaaao.",
+        ".ocaakwaaakwaao.",
+        ".oaaakkaaakkaao.",
+        ".oaaaaaaaaaaaao.",
+        ".oyaaaayyaaaayo.",
+        ".obaaaaaaaaaabo.",
+        "..obaaaaaaaabo..",
+        "..obbaaaaaabbo..",
+        "..obo.obbo.obo..",
+        "..ooo..oo..ooo..",
+        "................",
+    ]),
+    "mossfang": (["#1a2416", "#3e6a34", "#2a4a24", "#6a9a4a", "#b070e0", "#f4f0e0"], [
+        "..o..........o..",
+        ".oxo...oo...oxo.",
+        ".oxxo.oaao.oxxo.",
+        "..oxooaaaaooxo..",
+        "...oaaaaaaaao...",
+        "..ocaaaaaaaaco..",
+        "..oaxxaaaaxxao..",
+        "..oaxkaaaakxao..",
+        ".oaaaaaaaaaaaao.",
+        ".oaaayoooyaaaao.",
+        ".obaaaayaaaaabo.",
+        ".obxaaaaaaaxabo.",
+        "..obbaaaaaabbo..",
+        "..obo.obbo.obo..",
+        "..ooo..oo..ooo..",
+        "................",
+    ]),
+    "tidefin": (["#16304e", "#4a8ad0", "#2f62a0", "#a0d0f4", "#f4f0e0", "#e8c060"], [
+        ".......oo.......",
+        "......oaao......",
+        ".....oaaaao.....",
+        "....oaaaaaao....",
+        "...occaaaaaaoo..",
+        "..occaaaaaaaaao.",
+        "..oaakwaaaakwao.",
+        ".ooaakkaaaakkao.",
+        "oaoaaaaaaaaaaao.",
+        "oaaoaaxxxxxxaao.",
+        "oaaobaaxxxxaabo.",
+        ".oaoobaaaaaabo..",
+        "..o..obbbbbbo...",
+        ".....obboobbo...",
+        ".....ooo..ooo...",
+        "................",
+    ]),
+    "blazetail": (["#4a1608", "#e06a2a", "#b04818", "#f8b060", "#f8e060", "#f03010"], [
+        "..o.....o....yy.",
+        ".oao...oao..yxxy",
+        ".oaaoooaao.yxxxy",
+        ".oaaaaaaao.yxxy.",
+        "oaacaaaaaaoyxxy.",
+        "oacaaaaaaaoyxy..",
+        "oakwaaakwaooxyo.",
+        "oakkaaakkaoxyo..",
+        "oaaaaxaaaaaxo...",
+        ".oaaxxxaaaaao...",
+        ".obaaaaaaaabo...",
+        "..obbbbbbbbbo...",
+        "..obo.obo.obo...",
+        "..oo...oo..oo...",
+        "................",
+        "................",
+    ]),
+    "rivercat": (["#183a40", "#4aa0a0", "#2f7a80", "#a8e0d8", "#6fb04e", "#f4f0e0"], [
+        "..x........x....",
+        "..ox......xo....",
+        "..oao....oao....",
+        "..oaaooooaao....",
+        ".oaccaaaaaaao...",
+        ".oacaaaaaaaao...",
+        ".oakwaaaakwao...",
+        ".oakkaaaakkao...",
+        ".oaaaayyaaaao...",
+        "..oaaaaaaaaoo.xx",
+        "..obaaaaaaaaooxo",
+        ".obaaaaaaaaaaxo.",
+        ".obbbbbbbbbbbo..",
+        "..obo..obo.obo..",
+        "..oo....oo..oo..",
+        "................",
+    ]),
+    "voltail": (["#20204a", "#8a9ae8", "#5a68c0", "#c8d0f8", "#f8f070", "#f4f0f8"], [
+        "...o.......o....",
+        "..oxo.....oxo...",
+        "..oaxo...oxao...",
+        "..oaaoooooaao.x.",
+        ".oaccaaaaaaao.xx",
+        ".oacaaaaaaaaoxx.",
+        ".oakwaaaakwao.xx",
+        "yoakkaaaakkaoxx.",
+        "yyoaaaaxaaaoxx..",
+        "yyyoaaaaaaaxo...",
+        ".yyobaaaaaao....",
+        "..oobbaaaabo....",
+        "...obbbbbbo.....",
+        "...obo..obo.....",
+        "...oo....oo.....",
+        "................",
+    ]),
+    "skylance": (["#2a3420", "#c8d488", "#96a458", "#f4f4d0", "#e89030", "#f4f0e0"], [
+        "................",
+        ".........ooo....",
+        "........occao...",
+        ".......ocaakwo..",
+        ".......oaaakkoxx",
+        "..oo..oaaaaaoo..",
+        ".obbooaaaaaao...",
+        "obbbbaaaaaaao...",
+        ".obbbbaaaaaaaoo.",
+        "..oobbbaaaaabbbo",
+        "....oobaaaabboo.",
+        ".......obbbbo...",
+        "........oxox....",
+        "........o..o....",
+        "................",
+        "................",
+    ]),
+    "bouldrum": (["#2e241a", "#9a8060", "#6e5a40", "#c8b08a", "#d8c090", "#5a8a4a"], [
+        "....yy....yy....",
+        "...yyoooooyyo...",
+        "...ooccaaaaoo...",
+        "..occaaaaaaaao..",
+        ".ocaaaaaaaaaaao.",
+        ".oaakwaaaaakwao.",
+        "oaaakkaaaaakkaao",
+        "oaaaaaaaaaaaaaao",
+        "oaabaaxxxxaabaao",
+        "oabaaxxxxxxaabao",
+        "obbaaxxxxxxaabbo",
+        "obbbaaxxxxaabbbo",
+        ".obbbbaaaabbbbo.",
+        "..obbo.oo.obbo..",
+        "..oooo....oooo..",
+        "................",
+    ]),
+    "shellby": (["#3a2418", "#e8b088", "#c08058", "#f8d8b8", "#5a9ad8", "#f4f0e0"], [
+        "................",
+        "................",
+        "......oooo......",
+        ".....occaao.....",
+        "....ocaaabao....",
+        "....oabbbbao....",
+        "....oaaaabao....",
+        "...ooaabbaaoo...",
+        "..oxxoaaaaoxxo..",
+        ".oxkwxooooxkwxo.",
+        ".oxkkxxxxxxkkxo.",
+        ".oxxxxxxxxxxxxo.",
+        "..oxxyyxxyyxxo..",
+        "..oxo.oxxo.oxo..",
+        "..oo...oo...oo..",
+        "................",
+    ]),
+    "barnaclaw": (["#2a2a30", "#7a8a9a", "#4e5a68", "#c8d0d8", "#d86048", "#f4f0e0"], [
+        "oooo............",
+        "oxxxo...oooo....",
+        "oxxxxo.occaao...",
+        ".oxxxo.ocyaycao.",
+        "oxxxxo.oacaaao..",
+        ".ooxxooaaaaaaao.",
+        "...oxxoaabaaaao.",
+        "..oxkwxxooooooo.",
+        "..oxkkxxxxxxxxo.",
+        "..oxxxxxxxxxxxxo",
+        "..oxxxxxxxxxxxo.",
+        "...oxxyyxxyyxo..",
+        "...oxo.oxxo.oxo.",
+        "...oo...oo...oo.",
+        "................",
+        "................",
+    ]),
+    "gullwisp": (["#2a3440", "#f4f4f0", "#b8c4cc", "#ffffff", "#e8a040", "#5a9ad8"], [
+        "................",
+        "......ooo.......",
+        ".....oaaao......",
+        "....oaaakwo.....",
+        "....oaaakkoxx...",
+        "....oaaaaaoxx...",
+        "..ooyoaaaaoo....",
+        ".oyyboaaaaaoo...",
+        "oyybbaaaaaaabo..",
+        ".oybbaaaaaaabbo.",
+        "..oobaaaaaabbyyo",
+        "....obaaaabyyoo.",
+        ".....obbbboo....",
+        "......oxox......",
+        "......o..o......",
+        "................",
+    ]),
+    "coralyn": (["#5a1e3a", "#f08aa0", "#c85a78", "#f8c8d0", "#f8f0a0", "#5ac8d8"], [
+        "..x..o....o..x..",
+        ".xox.oao.oaoxox.",
+        "..oao.oaoao.oao.",
+        "..oaaooaaaooaao.",
+        "...oaaaaaaaaao..",
+        "...occaaaaaaao..",
+        "..occaaaaaaaaao.",
+        "..oaakwaaakwaao.",
+        "..oaakkaaakkaao.",
+        "..oaaaaaxaaaaao.",
+        "..obaaaaaaaaabo.",
+        "...obbaaaaabbo..",
+        "..yyobbbbbbbyy..",
+        ".yyyyoooooooyyy.",
+        "..yyyyyyyyyyyy..",
+        "................",
+    ]),
+    "driftjelly": (["#2a1a4a", "#a890e0", "#7a60c0", "#e0d4f8", "#60e0d8", "#f4f0f8"], [
+        "................",
+        ".....oooooo.....",
+        "...oocccaaaoo...",
+        "..occaaaaaaaao..",
+        "..ocaxaaaaxaao..",
+        ".oaaaaaaaaaaaao.",
+        ".oaakwaaaakwaao.",
+        ".oaakkaaaakkaao.",
+        ".obaaaaxxaaaabo.",
+        "..obbbbbbbbbbo..",
+        "..oxo.oxo.oxo...",
+        "...xo..xo..xo...",
+        "..ox..ox..ox....",
+        "..x...x...x.....",
+        "...x...x...x....",
+        "................",
+    ]),
+    "saltpup": (["#283848", "#a8b8c8", "#7888a0", "#e0e8f0", "#2a2a30", "#e88a8a"], [
+        "................",
+        "................",
+        "................",
+        ".....oooooo.....",
+        "....occaaaao....",
+        "...occaaaaaao...",
+        "...oakwaaakwo...",
+        "...oakkaaakko...",
+        "...oaaaxxaaao...",
+        "...oaaayyaaaoo..",
+        "..oaaaaaaaaaaao.",
+        ".oaaaaaaaaaabbo.",
+        "obbaaaaaaaabbbo.",
+        "oobbbbbbbbbbboo.",
+        "..ooooooooooo...",
+        "................",
+    ]),
+    "seahound": (["#1e2e40", "#5a7ab0", "#3a5488", "#a8c4e8", "#f4f0e0", "#2a2a30"], [
+        "..xxx...........",
+        ".xxxxo......oo..",
+        ".xxaao....ooaao.",
+        "..xaaaooooaaaao.",
+        "..xoaaaaaaaaao..",
+        "..xoakwaaakwao..",
+        "..xoakkaaakkao..",
+        "...oaaaayyaaao..",
+        "...oaaaaaaaaaoo.",
+        "..oaaaaaaaaaaaxo",
+        "..obaaaaaaaaaoxo",
+        "..obbaaaaaaabxx.",
+        "..obbbbbbbbbbo..",
+        "..obo.obo.obo...",
+        "..oo..oo..oo....",
+        "................",
+    ]),
+    "frostfin": (["#1e3a50", "#a8d8f0", "#78b0d0", "#f0faff", "#ffffff", "#5a9ad8"], [
+        "................",
+        ".......x........",
+        "......xox.......",
+        ".....oxaxo......",
+        "....oaaaaao.....",
+        "..x.occaaaaao...",
+        ".xox.ocaaaaaao..",
+        "xoaoooakwaaaao..",
+        ".oaaaaakkaaaaxo.",
+        "xoaoooaaaaaaxxo.",
+        ".xox.obaayyaao..",
+        "..x..obbaaaabo..",
+        "......obbbbbo...",
+        ".......oxoxo....",
+        "........x.x.....",
+        "................",
+    ]),
+    "kelpling": (["#1e3a24", "#4a8a50", "#2e6a3a", "#8ac070", "#c0a050", "#5a9ad8"], [
+        "....o..o..o.....",
+        "...oao.oo.oao...",
+        "...oao.oao.oao..",
+        "....oaoaaooao...",
+        "....oaaaaaaao...",
+        "...oaccaaaaaao..",
+        "...ocaaaaaaaao..",
+        "...oakwaaakwao..",
+        "...oakkaaakkao..",
+        "...oaaaxaxaaao..",
+        "...obaaaaaaabo..",
+        "...obabaabaabo..",
+        "....obbbbbbbo...",
+        "..yyyoooooooyy..",
+        ".yyyyyyyyyyyyyy.",
+        "................",
+    ]),
+    "tidewyrm": (["#10182a", "#2e4a7a", "#1e3058", "#5a7ab0", "#9a6ac8", "#60e0d8"], [
+        ".....xooo.......",
+        "....xoccao......",
+        "...xocaakwo.....",
+        "...xoaaakkoo....",
+        "....oaaaaaayo...",
+        ".....ooaaaoo....",
+        "..xx...oaao.....",
+        ".xooo..oaao.....",
+        "xoaaaooaaao.....",
+        "oaaobaaaaao..xx.",
+        "oaao.obaaaooxoo.",
+        "oaao..obbbbbaao.",
+        ".oaoo..oooobbo..",
+        "..obbooooobbo...",
+        "...oooooooooo...",
+        "................",
+    ]),
+})
+
+def scale2x(rows):
+    """EPX / Scale2x on a character grid: doubles the size and rounds off
+    stair-step diagonals, so curves read as curves instead of blocks."""
+    h, w = len(rows), len(rows[0])
+
+    def at(x, y):
+        return rows[y][x] if 0 <= x < w and 0 <= y < h else "."
+    out = [[None] * (w * 2) for _ in range(h * 2)]
+    for y in range(h):
+        for x in range(w):
+            p = at(x, y)
+            a, b, c, d = at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            e0 = a if (c == a and c != d and a != b) else p
+            e1 = b if (a == b and a != c and b != d) else p
+            e2 = c if (d == c and d != b and c != a) else p
+            e3 = d if (b == d and b != a and d != c) else p
+            out[y * 2][x * 2], out[y * 2][x * 2 + 1] = e0, e1
+            out[y * 2 + 1][x * 2], out[y * 2 + 1][x * 2 + 1] = e2, e3
+    return out
+
+
+def mix(c1, c2, t):
+    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3)) + (255,)
+
+
+def refine(rows, pal):
+    """Turns a 16x16 sprite into a softer 32x32 one: smoothed curves, a thin
+    outline tinted by the color it wraps, light from the top left and a
+    darker underside."""
+    g = scale2x([r[:16].ljust(16, ".") for r in rows])
+    h, w = len(g), len(g[0])
+
+    def at(x, y):
+        return g[y][x] if 0 <= x < w and 0 <= y < h else "."
+    # thin the outline to one pixel: inner outline pixels take the fill color
+    thin = [row[:] for row in g]
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == "o" and all(at(x + dx, y + dy) != "." for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                near = [at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+                fill = [n for n in near if n not in ".o"]
+                thin[y][x] = max(set(fill), key=fill.count) if fill else "o"
+    g = thin
+    # eye shine: one pixel, not a 2x2 block
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == "w" and (at(x - 1, y) == "w" or at(x, y - 1) == "w"):
+                g[y][x] = "k"
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ys = [y for y in range(h) if any(ch != "." for ch in g[y])]
+    top, bottom = (min(ys), max(ys)) if ys else (0, h)
+    for y in range(h):
+        for x in range(w):
+            ch = g[y][x]
+            if ch == "." or ch not in pal:
+                continue
+            col = pal[ch]
+            if ch == "o":
+                fill = [at(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if at(x + dx, y + dy) not in ".o"]
+                if fill:
+                    inner = pal.get(max(set(fill), key=fill.count), col)
+                    lower = (y - top) / max(1, bottom - top)
+                    col = mix(mix(inner, (0, 0, 0), 0.62), pal["o"], 0.35 + 0.45 * lower)
+            elif ch in "abcxy":
+                edge_dr = at(x + 2, y + 2) in ".o" or at(x + 1, y + 3) in ".o"
+                edge_ul = at(x - 2, y - 2) in ".o" or at(x - 1, y - 3) in ".o"
+                if edge_dr and not edge_ul:
+                    col = mix(col, pal["b"] if ch == "a" else (0, 0, 0), 0.55 if ch == "a" else 0.18)
+                elif edge_ul and not edge_dr:
+                    col = mix(col, pal["c"] if ch == "a" else (255, 255, 255), 0.5 if ch == "a" else 0.2)
+                # soft vertical light falloff
+                col = mix(col, (40, 30, 60), 0.12 * max(0.0, (y - top) / max(1, bottom - top) - 0.5))
+            img.putpixel((x, y), col)
+    return img
+
+
 def make_creatures():
     for cid, (cols, rows) in CREATURES.items():
         o, a, b, c, x, y = cols
@@ -266,15 +670,17 @@ def make_creatures():
             "x": hexc(x), "y": hexc(y),
             "k": hexc("#1a1420"), "w": hexc("#ffffff"),
         }
-        img = from_ascii([r[:16].ljust(16, ".") for r in rows], pal)
-        save(img, "creatures", cid + ".png")  # 16x16 overworld / icon
-        save(img.resize((64, 64), Image.NEAREST), "creatures", cid + "_battle.png")
+        small = from_ascii([r[:16].ljust(16, ".") for r in rows], pal)
+        save(small, "creatures", cid + ".png")  # 16x16 overworld / icon
+        big = refine(rows, pal)                 # 32x32, shown at 4x in battle
+        save(big.resize((64, 64), Image.NEAREST), "creatures", cid + "_battle.png")
 
 
 # ---------------------------------------------------------------- tiles
 TILE_ORDER = [
     "grass", "path", "tallgrass", "tree", "water", "flowers", "roof", "wall",
     "door", "fence", "floor", "inwall", "sign", "rug", "counter", "bridge", "bramble", "shelf",
+    "sand", "palm", "rock", "dock", "seagrass",
 ]
 
 
@@ -289,9 +695,10 @@ def noise_tile(base, dots, seed, density=0.18):
 
 
 def make_tiles():
+    import tile_art  # the painted ground, trees and buildings live there
     tiles = {}
-    tiles["grass"] = noise_tile("#7cb85a", ["#6aa64c", "#8cc868"], 1)
-    tiles["path"] = noise_tile("#d8b884", ["#c8a470", "#e4c898"], 2)
+    tiles["grass"] = tile_art.grass(1)
+    tiles["path"] = tile_art.path(11)
     tg = tiles["grass"].copy()
     for bx in (1, 5, 9, 13):
         for by in (3, 10):
@@ -311,7 +718,7 @@ def make_tiles():
     for (wx, wy) in [(2, 3), (9, 6), (4, 11), (11, 13)]:
         for i in range(4):
             water.putpixel((wx + i, wy), hexc("#9ad0f0"))
-    tiles["water"] = water
+    tiles["water"] = tile_art.water(61)
     fl = tiles["grass"].copy()
     rnd = random.Random(7)
     for _ in range(6):
@@ -362,13 +769,13 @@ def make_tiles():
                 floor.putpixel((xx, yy), hexc("#a87a4a"))
             elif (xx + (yy // 4) * 6) % 12 == 0:
                 floor.putpixel((xx, yy), hexc("#a87a4a"))
-    tiles["floor"] = floor
+    floor = tiles["floor"] = tile_art.floor(81)
     inwall = Image.new("RGBA", (16, 16), hexc("#8a6a8a"))
     for xx in range(16):
         inwall.putpixel((xx, 12), hexc("#5a445a"))
         for yy in range(13, 16):
             inwall.putpixel((xx, yy), hexc("#6a4a34"))
-    tiles["inwall"] = inwall
+    tiles["inwall"] = tile_art.inwall()
     sign = tiles["grass"].copy()
     sign.alpha_composite(from_ascii(["................", "................", "..oooooooooooo..",
                                      "..owwwwwwwwwwo..", "..owttttttttwo..", "..owwwwwwwwwwo..",
@@ -408,10 +815,39 @@ def make_tiles():
                            hexc(["#c85a4a", "#4a7ab8", "#e0c060", "#5a9a4a"][(xx // 3) % 4]))
     tiles["shelf"] = shelf
 
-    sheet = Image.new("RGBA", (16 * len(TILE_ORDER), 16))
-    for i, name in enumerate(TILE_ORDER):
-        sheet.paste(tiles[name], (i * 16, 0))
-    save(sheet, "tiles", "overworld.png")
+    # Tidewater
+    sand = tile_art.sand(21)
+    tiles["sand"] = sand
+    palm = sand.copy()
+    tile_art.ground_shadow(palm, 8, 14, 5)
+    palm.alpha_composite(from_ascii([
+        "..oo.....oo.....", ".oaao...oaaoo...", "oaaaaooaaaaaao..", ".ooaaaaaaaooaao.", "...oaaxxaaao.oo.",
+        "..oaaooyyoaao...", ".oao..oyyo.oao..", ".oo...oyyo..oo..", "......oyyo......", ".......oyyo.....",
+        ".......oyyo.....", "......oyyo......", "......oyyo......", ".....ooyyoo.....", "....obbbbbbo....", "................"],
+        {"o": hexc("#2a3a1c"), "a": hexc("#5a9a3a"), "x": hexc("#8a5a2a"), "y": hexc("#a8784a"), "b": hexc("#c8b078")}))
+    tiles["palm"] = palm
+    rock = sand.copy()
+    tile_art.ground_shadow(rock, 8, 11, 7)
+    rock.alpha_composite(from_ascii([
+        "................", "................", ".....oooooo.....", "...ooccaaaaoo...", "..occaaaaaaaao..",
+        "..ocaaaaaaabao..", ".oaaaaabaaaaabo.", ".oaabaaaaaabbbo.", ".obaaaaaabbbbbo.", ".obbaaabbbbbbbo.",
+        "..obbbbbbbbbbo..", "...oooooooooo...", "................", "................", "................", "................"],
+        {"o": hexc("#3a3a40"), "a": hexc("#9a9aa0"), "b": hexc("#707078"), "c": hexc("#c8c8d0")}))
+    tiles["rock"] = rock
+    dock = tiles["water"].copy()
+    for yy in range(16):
+        for xx in range(16):
+            dock.putpixel((xx, yy), hexc("#6a4a2a") if yy % 4 == 3 or xx in (0, 15) else hexc("#b08858"))
+    tiles["dock"] = dock
+    sg = sand.copy()
+    for bx in (1, 5, 9, 13):
+        for by in (3, 10):
+            for i in range(5):
+                sg.putpixel((bx + (i % 2), by + 4 - i), hexc("#2e7a6a" if i < 2 else "#4a9a7a"))
+                sg.putpixel((bx + 2, by + 4 - i // 2), hexc("#3a8a6a"))
+    tiles["seagrass"] = sg
+
+    tile_art.build(TILE_ORDER, tiles)
 
 
 # ---------------------------------------------------------------- characters
@@ -485,8 +921,34 @@ PEOPLE = {
     "villager": {"h": "#2a2420", "s": "#c89870", "c": "#c07a40", "x": "#f0e0a0", "p": "#5a5a40", "f": "#3a2a20"},
     "leader": {"h": "#2a4a24", "s": "#e0b088", "c": "#2e5a28", "x": "#d0b040", "p": "#3a3020", "f": "#2a1e14"},
     "researcher": {"h": "#6a4a8a", "s": "#f0c8a0", "c": "#f4f0e8", "x": "#4a7ab8", "p": "#3a3a4a", "f": "#2a1e14"},
+    "marin": {"h": "#1e5a6a", "s": "#c89870", "c": "#2a8aa0", "x": "#f4f0e0", "p": "#1e3a4a", "f": "#2a1e14"},
+    "captain": {"h": "#f4f4f0", "s": "#e0b088", "c": "#2a3a6a", "x": "#e0c060", "p": "#2a2a3a", "f": "#2a1e14"},
+    "keeper": {"h": "#a85a3a", "s": "#f0c8a0", "c": "#e8a040", "x": "#f4f0e0", "p": "#6a4a3a", "f": "#3a2a20"},
     "kid": {"h": "#c87a30", "s": "#f4d0a8", "c": "#e05a5a", "x": "#ffffff", "p": "#3a5a8a", "f": "#3a2a20"},
 }
+
+
+def person_polish(img, rows, pal):
+    """Outline, a hair highlight and darker lower clothes, so people read
+    clearly against busy ground."""
+    w, h = img.size
+    out = img.copy()
+    for y in range(h):
+        for x in range(w):
+            ch = rows[y][x] if x < len(rows[y]) else "."
+            if ch == "h" and (y == 0 or rows[y - 1][x] != "h") and x % 3 != 0:
+                out.putpixel((x, y), mix(pal["h"], (255, 255, 255), 0.35))
+            if ch == "c" and y >= 10:
+                out.putpixel((x, y), mix(pal["c"], (0, 0, 0), 0.22))
+            if ch == "p" and y >= 13:
+                out.putpixel((x, y), mix(pal["p"], (0, 0, 0), 0.25))
+            if img.getpixel((x, y))[3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and img.getpixel((nx, ny))[3] > 0:
+                        out.putpixel((x, y), (42, 30, 28, 255))
+                        break
+    return out
 
 
 def make_people():
@@ -499,7 +961,7 @@ def make_people():
         sheet = Image.new("RGBA", (32, 64))
         for ri, rows in enumerate([PERSON_DOWN, PERSON_UP, PERSON_SIDE]):
             for fi, fr in enumerate([rows, walk_frame(rows)]):
-                img = from_ascii(fr, pal)
+                img = person_polish(from_ascii(fr, pal), fr, pal)
                 if ri == 2:
                     sheet.paste(img.transpose(Image.FLIP_LEFT_RIGHT), (fi * 16, 32))  # left
                     sheet.paste(img, (fi * 16, 48))  # right
@@ -544,6 +1006,17 @@ def make_ui():
         "......oooo......",
     ], {"o": hexc("#5a4010"), "y": hexc("#e8c050"), "g": hexc("#4e9a3e"), "l": hexc("#a6d873")})
     save(sigil, "ui", "sigil_grove.png")
+    egg = from_ascii([
+        "................", "......oooo......", ".....occaao.....", "....occaaaao....", "...ocaaxaaaao...",
+        "...oaaxxxaaao...", "..oaaaaxaaaaao..", "..oaaaaaaayaao..", "..oayaaaayyyao..", "..oyyyaaaayaao..",
+        "..oayaaaaaaabo..", "...obaaaaaabo...", "...obbaaaabbo...", "....obbbbbbo....", ".....oooooo.....", "................"],
+        {"o": hexc("#6a5030"), "a": hexc("#f4ecd8"), "b": hexc("#d8c8a8"), "c": hexc("#ffffff"),
+         "x": hexc("#6fb04e"), "y": hexc("#5a9ad8")})
+    save(egg, "ui", "egg.png")
+    import tile_art
+    save(tile_art.battle_backdrop(False), "ui", "battle_day.png")
+    save(tile_art.battle_backdrop(True), "ui", "battle_night.png")
+
 
 
 if __name__ == "__main__":

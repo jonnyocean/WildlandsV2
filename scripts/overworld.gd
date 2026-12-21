@@ -16,6 +16,7 @@ var roamers: Array = []         # wandering wild creatures, see _spawn_roamer
 var rain: RainLayer
 
 var layer: TileMapLayer
+var overlay_layers: Array = []  # soft grass edges (n, s, w, e) and drop shadows
 var player: Sprite2D
 var camera: Camera2D
 var tint: CanvasModulate
@@ -41,6 +42,12 @@ func _ready() -> void:
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tileset()
 	add_child(layer)
+	var ov_set := _build_overlay_tileset()
+	for i in 5:
+		var l := TileMapLayer.new()
+		l.tile_set = ov_set
+		add_child(l)
+		overlay_layers.append(l)
 	player = _make_person("player")
 	player.z_index = 2
 	add_child(player)
@@ -63,10 +70,85 @@ func _build_tileset() -> TileSet:
 	var src := TileSetAtlasSource.new()
 	src.texture = load(GameData.tiles.atlas)
 	src.texture_region_size = Vector2i(TILE, TILE)
+	var rows := int(src.texture.get_height() / TILE)
 	for i in GameData.tiles.order.size():
+		for v in rows:
+			src.create_tile(Vector2i(i, v))
+	ts.add_source(src, 0)
+	return ts
+
+
+func _build_overlay_tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TILE, TILE)
+	var src := TileSetAtlasSource.new()
+	src.texture = load(GameData.tiles.overlays.atlas)
+	src.texture_region_size = Vector2i(TILE, TILE)
+	for i in 5:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	return ts
+
+
+static func _hash(x: int, y: int) -> int:
+	return ((x * 73856093) ^ (y * 19349663) ^ 0x5bd1e995) & 0x7fffffff
+
+
+func _name_at(x: int, y: int) -> String:
+	if y < 0 or y >= tile_names.size() or x < 0 or x >= map_size.x:
+		return ""
+	return tile_names[y][x]
+
+
+## Which row of the tile sheet to draw: variety for ground, and roofs and
+## shorelines that follow their neighbors.
+func _variant(x: int, y: int, tname: String) -> int:
+	var h := _hash(x, y)
+	match GameData.tiles.get("variants", {}).get(tname, ""):
+		"random":
+			return h % 4
+		"shore":
+			var above := _name_at(x, y - 1)
+			if above != "" and not ["water", "bridge", "dock"].has(above):
+				return 1
+			return [0, 2, 3][h % 3]
+		"vertical":
+			var top := _name_at(x, y - 1) != tname
+			var bottom := _name_at(x, y + 1) != tname
+			return 3 if top and bottom else 1 if top else 2 if bottom else 0
+		"ground":
+			for n in [_name_at(x - 1, y), _name_at(x + 1, y), _name_at(x, y + 1)]:
+				if n == "sand":
+					return 1
+			return 0
+		"window":
+			var r := h % 5
+			return 1 if r < 2 else 2 if r == 2 else 0
+	return 0
+
+
+func _paint_cell(p: Vector2i) -> void:
+	var tname: String = tile_names[p.y][p.x]
+	layer.set_cell(p, 0, Vector2i(GameData.tiles.order.find(tname), _variant(p.x, p.y, tname)))
+
+
+func _paint_overlays() -> void:
+	for l in overlay_layers:
+		l.clear()
+	var ov: Dictionary = GameData.tiles.get("overlays", {})
+	var grassy: Array = ov.get("grass_like", [])
+	var onto: Array = ov.get("lip_onto", [])
+	var casters: Array = ov.get("shadow_from", [])
+	var dirs := [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
+	for y in map_size.y:
+		for x in map_size.x:
+			var here: String = tile_names[y][x]
+			if onto.has(here):
+				for i in 4:
+					if grassy.has(_name_at(x + dirs[i].x, y + dirs[i].y)):
+						overlay_layers[i].set_cell(Vector2i(x, y), 0, Vector2i(i, 0))
+			if not casters.has(here) and casters.has(_name_at(x, y - 1)) and here != "roof":
+				overlay_layers[4].set_cell(Vector2i(x, y), 0, Vector2i(4, 0))
 
 
 func _make_person(sprite_name: String) -> Sprite2D:
@@ -122,9 +204,12 @@ func load_map(id: String, at: Vector2i, face: String) -> void:
 			var ch: String = rows[y][x]
 			var tname: String = GameData.tiles.legend.get(ch, "grass")
 			row_names.append(tname)
-			layer.set_cell(Vector2i(x, y), 0, Vector2i(GameData.tiles.order.find(tname), 0))
 		tile_names.append(row_names)
+	for y in map_size.y:
+		for x in map_size.x:
+			_paint_cell(Vector2i(x, y))
 	_apply_secrets()
+	_paint_overlays()
 	_spawn_npcs()
 	_clear_roamers()
 	for i in map.get("roamers", {}).get("count", 0):
@@ -284,9 +369,15 @@ func _try_step(dir: String) -> void:
 	if GameState.steps % 60 == 0:
 		for c in GameState.party:
 			c.add_loyalty(1)
+	var hatched: Array = GameState.tick_breeding(GameData, rng)
+	if not hatched.is_empty():
+		busy = true
+		for c in hatched:
+			await VillageServices.hatch(self, c)
+		busy = false
 	if warp.size() > 0:
 		await _do_warp(warp)
-	elif tile_at(pos) == "tallgrass":
+	elif GameData.tiles.get("encounter_tiles", ["tallgrass"]).has(tile_at(pos)):
 		await _maybe_encounter()
 
 
@@ -337,7 +428,8 @@ func _update_hud() -> void:
 	if outdoor and GameState.weather == "rain":
 		icon += ", rain"
 	rain.visible = outdoor and GameState.weather == "rain"
-	hud_label.text = "%s   %s (%s)   Nets: %d" % [map.get("name", ""), GameState.clock_text(), icon, GameState.nets]
+	hud_label.text = "%s   %s (%s)   Nets: %d   Coins: %d" % [map.get("name", ""), GameState.clock_text(), icon,
+		GameState.nets, GameState.coins]
 
 
 func _show_toast(text: String) -> void:
@@ -387,6 +479,8 @@ func _talk(entry: Dictionary) -> void:
 		"heal", "heal_home":
 			await Dialogue.say(d.dialog)
 			GameState.heal_party()
+			if d.action == "heal":
+				GameState.respawn = {"map": GameState.map_id, "x": pos.x, "y": pos.y}
 			var lines := ["Your team is fully rested!"]
 			if GameState.nets < 10:
 				GameState.nets = 10
@@ -394,9 +488,15 @@ func _talk(entry: Dictionary) -> void:
 			await Dialogue.say(lines)
 			_update_hud()
 		"leader":
-			await _leader(d)
+			await VillageServices.leader(self, d)
 		"research":
 			await _research(d)
+		"shop":
+			await VillageServices.shop(self, d)
+		"daycare":
+			await VillageServices.daycare(self, d)
+		"ship":
+			await VillageServices.ship(self, d)
 		_:
 			await Dialogue.say(d.dialog)
 
@@ -422,36 +522,6 @@ func _starter(d: Dictionary) -> void:
 	_spawn_npcs()
 	_update_hud()
 	GameState.save_game()
-
-
-func _leader(d: Dictionary) -> void:
-	if GameState.flag("beat_rowan"):
-		await Dialogue.say(d.after)
-		return
-	await Dialogue.say(d.dialog)
-	if GameState.caught_count < 3:
-		var lines: Array = d.trial.duplicate()
-		lines.append("(Wild creatures tamed: %d of 3)" % GameState.caught_count)
-		await Dialogue.say(lines)
-		return
-	await Dialogue.say(d.challenge)
-	var team := [Creature.create(GameData, "thornback", 6), Creature.create(GameData, "mossling", 7),
-		Creature.create(GameData, "oakhorn", 8)]
-	for c in team:
-		c.loyalty = 80
-	var result: String = await main.start_battle(team, false, {"title": "Clan leader Rowan wants to battle!",
-		"conditions": GameState.conditions(false)})
-	if result == "win":
-		GameState.set_flag("beat_rowan")
-		for c in GameState.party:
-			c.add_loyalty(5)
-		await Dialogue.say(["...The forest has spoken. You and your team move as one.",
-			"Take this. The Thornweave insignia is yours.",
-			"You received the THORNWEAVE INSIGNIA!",
-			"Thanks for playing the Wildreach first playable! Keep exploring and catching."])
-		GameState.save_game()
-	else:
-		await _after_loss()
 
 
 # ------------------------------------------------------------------ encounters
@@ -492,6 +562,8 @@ func _maybe_encounter() -> void:
 func _wild_battle(wilds: Array, title: String, first_strike: bool) -> String:
 	for w in wilds:
 		GameState.seen[w.species] = true
+	if wilds.any(func(w): return w.variant):
+		title += " Its colors look unusual!"
 	var result: String = await main.start_battle(wilds, true, {"title": title,
 		"conditions": GameState.conditions(map.get("outdoor", false)), "first_strike": first_strike})
 	match result:
@@ -513,6 +585,12 @@ func _wild_battle(wilds: Array, title: String, first_strike: bool) -> String:
 			for c in GameState.party:
 				if not c.is_fainted():
 					c.add_loyalty(2)
+			var coins := 0
+			for w in wilds:
+				coins += w.level * 2
+			GameState.coins += coins
+			await Dialogue.say(["You picked up %d coins." % coins])
+			await VillageServices.check_evolutions(self)
 		"lose":
 			await _after_loss()
 	_update_hud()
@@ -520,9 +598,10 @@ func _wild_battle(wilds: Array, title: String, first_strike: bool) -> String:
 
 
 func _after_loss() -> void:
-	await Dialogue.say(["Your team is exhausted...", "You hurry back to the healer's hut."])
+	await Dialogue.say(["Your team is exhausted...", "You hurry back to the nearest healer."])
 	GameState.heal_party()
-	load_map("healer_hut", Vector2i(4, 4), "up")
+	var r: Dictionary = GameState.respawn
+	load_map(r.get("map", "healer_hut"), Vector2i(int(r.get("x", 4)), int(r.get("y", 4))), "up")
 	await Dialogue.say(["There, there. Everyone is patched up. Be careful out there!"])
 
 
@@ -551,17 +630,22 @@ func _open_menu() -> void:
 		var icon := TextureRect.new()
 		icon.texture = GameData.icon_texture(c.species)
 		icon.custom_minimum_size = Vector2(16, 16)
+		VariantLook.apply(icon, c)
 		row.add_child(icon)
-		var t := UI.label("%s  Lv %d  %s  HP %d/%d  Loyalty %d  %s  %s" % [c.display_name(), c.level, c.type_label(),
-			c.hp, c.max_hp(), c.loyalty, c.personality.capitalize(), c.stars()], 9)
+		var t := UI.label("%s%s  Lv %d  %s  HP %d/%d  Loyalty %d  %s  %s" % [c.display_name(), " (rare)" if c.variant else "",
+			c.level, c.type_label(), c.hp, c.max_hp(), c.loyalty, c.personality.capitalize(), c.stars()], 9)
 		row.add_child(t)
 		col.add_child(row)
-	col.add_child(UI.label("Tamed: %d   Seen: %d of %d   At the ranch: %d   Insignias: %d" % [GameState.tamed_count(),
-		GameState.seen.size(), GameData.creatures.size(), GameState.box.size(), 1 if GameState.flag("beat_rowan") else 0], 9))
+	col.add_child(UI.label("Tamed: %d   Seen: %d of %d   At the ranch: %d   Insignias: %d   Coins: %d   Eggs: %d" % [
+		GameState.tamed_count(), GameState.seen.size(), GameData.creatures.size(), GameState.box.size(),
+		VillageServices.insignia_count(), GameState.coins, GameState.eggs.size()], 9))
 	var buttons := HBoxContainer.new()
 	var journal_b := UI.button("Field journal")
 	buttons.add_child(journal_b)
 	journal_b.pressed.connect(_open_journal)
+	var bag_b := UI.button("Bag")
+	buttons.add_child(bag_b)
+	bag_b.pressed.connect(_open_bag)
 	var save_b := UI.button("Save")
 	var close_b := UI.button("Close")
 	var quit_b := UI.button("Title screen")
@@ -578,6 +662,14 @@ func _open_menu() -> void:
 		_close_menu()
 		main.back_to_title())
 	journal_b.grab_focus()
+
+
+func _open_bag() -> void:
+	_close_menu()
+	busy = true
+	await VillageServices.open_bag(self)
+	busy = false
+	_update_hud()
 
 
 func _close_menu() -> void:
@@ -641,7 +733,7 @@ func _apply_secrets() -> void:
 			var p := Vector2i(int(sec.x), int(sec.y))
 			var tname: String = GameData.tiles.legend.get(sec.open_tile, "path")
 			tile_names[p.y][p.x] = tname
-			layer.set_cell(p, 0, Vector2i(GameData.tiles.order.find(tname), 0))
+			_paint_cell(p)
 
 
 func _try_secret(sec: Dictionary) -> void:
@@ -652,7 +744,10 @@ func _try_secret(sec: Dictionary) -> void:
 	var lines: Array = sec.found.duplicate()
 	lines[0] = lines[0] % helper.display_name()
 	GameState.set_flag(sec.flag)
+	if sec.has("item"):
+		GameState.add_item(sec.item)
 	_apply_secrets()
+	_paint_overlays()
 	await Dialogue.say(lines)
 	GameState.save_game()
 
@@ -826,7 +921,10 @@ func _roamer_battle(r: Dictionary, player_started: bool) -> void:
 
 # ------------------------------------------------------------------ field journal
 
-func _open_journal() -> void:
+const JOURNAL_PAGE := 8
+
+
+func _open_journal(page: int = 0) -> void:
 	_close_menu()
 	menu = Control.new()
 	menu.theme = UI.theme()
@@ -844,19 +942,23 @@ func _open_journal() -> void:
 	col.add_theme_constant_override("separation", 1)
 	panel.add_child(col)
 	var ids: Array = GameData.creatures.keys()
-	col.add_child(UI.label("Field journal: Verdant Vale   Seen %d/%d   Tamed %d/%d" % [GameState.seen.size(), ids.size(),
-		GameState.tamed_count(), ids.size()], 11))
+	var pages := int(ceil(ids.size() / float(JOURNAL_PAGE)))
+	page = posmod(page, pages)
+	col.add_child(UI.label("Field journal   Seen %d/%d   Tamed %d/%d   Page %d of %d" % [GameState.seen.size(), ids.size(),
+		GameState.tamed_count(), ids.size(), page + 1, pages], 11))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 3)
 	col.add_child(grid)
-	for id in ids:
+	for id in ids.slice(page * JOURNAL_PAGE, (page + 1) * JOURNAL_PAGE):
 		var info: Dictionary = GameData.creatures[id]
 		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(214, 0)
+		row.custom_minimum_size = Vector2(214, 36)
 		var icon := TextureRect.new()
 		icon.texture = GameData.icon_texture(id)
 		icon.custom_minimum_size = Vector2(16, 16)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var seen: bool = GameState.seen.has(id) or GameState.caught.has(id)
 		if not seen:
 			icon.modulate = Color(0, 0, 0, 0.55)
@@ -864,12 +966,26 @@ func _open_journal() -> void:
 		var txt := "???   (not yet seen)"
 		if seen:
 			txt = "%s%s  %s\n%s" % [info.name, "  [tamed]" if GameState.caught.has(id) else "", "/".join(info.types), info.habitat]
+			if GameState.caught.has(id):
+				for h in Evolution.hints(GameData, id):
+					txt += "\n" + h
 		var l := UI.label(txt, 7)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(194, 0)
 		row.add_child(l)
 		grid.add_child(row)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	var nav := HBoxContainer.new()
+	col.add_child(nav)
+	var prev_b := UI.button("< Prev")
+	var next_b := UI.button("Next >")
 	var close_b := UI.button("Close")
+	nav.add_child(prev_b)
+	nav.add_child(next_b)
+	nav.add_child(close_b)
+	prev_b.pressed.connect(func(): _open_journal(page - 1))
+	next_b.pressed.connect(func(): _open_journal(page + 1))
 	close_b.pressed.connect(_close_menu)
-	col.add_child(close_b)
-	close_b.grab_focus()
+	next_b.grab_focus()

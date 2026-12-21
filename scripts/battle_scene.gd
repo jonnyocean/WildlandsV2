@@ -120,21 +120,10 @@ func _ready() -> void:
 
 func _build_scene() -> void:
 	var night := engine.conditions.has("night")
-	var sky := ColorRect.new()
-	sky.color = Color("#2a3060") if night else Color("#bfe0f0")
-	sky.size = Vector2(480, 120)
-	root.add_child(sky)
-	var ground := ColorRect.new()
-	ground.color = Color("#3e6a3a") if night else Color("#8cc868")
-	ground.position = Vector2(0, 120)
-	ground.size = Vector2(480, 80)
-	root.add_child(ground)
-	for spot in [Vector2(374, 112), Vector2(124, 182)]:
-		var pad := ColorRect.new()
-		pad.color = Color("#6aa84e") if not night else Color("#2e5a2c")
-		pad.position = spot - Vector2(70, 8)
-		pad.size = Vector2(140, 16)
-		root.add_child(pad)
+	var backdrop := TextureRect.new()
+	backdrop.texture = load("res://assets/ui/battle_%s.png" % ("night" if night else "day"))
+	backdrop.size = Vector2(480, 200)
+	root.add_child(backdrop)
 	enemy_sprite = TextureRect.new()
 	enemy_sprite.position = Vector2(310, -8)
 	enemy_sprite.size = Vector2(128, 128)
@@ -177,6 +166,7 @@ func _refresh_panel(side: int) -> void:
 	_set_pips(side, engine.focus[side])
 	var spr := enemy_sprite if side == 1 else player_sprite
 	spr.texture = GameData.battle_texture(c.species)
+	VariantLook.apply(spr, c)
 	spr.modulate = Color.WHITE
 	spr.scale = Vector2.ONE
 

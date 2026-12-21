@@ -1,0 +1,122 @@
+{
+ "name": "Saltreach",
+ "outdoor": true,
+ "tiles": [
+  "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PsssssssssssRRRRRRRssssssssssssP",
+  "PssRRRRRssssRRRRRRRssssRRRRRsssP",
+  "PssRRRRRsPssWWWDWWWssPsRRRRRsssP",
+  "PssWWDWWsssssss,sssssssWWDWWsssP",
+  "Pssss,sssssssss,sssssssss,sssssP",
+  "Pssss,sssssssss,sssssssss,sssssP",
+  ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,P",
+  "PsSsss,sssssssss,ssssssssssssssP",
+  "PsssRRRRRsFFFFFs,ss**ssssssssssP",
+  "PsssRRRRRsF...Fs,ssssss**ssssPsP",
+  "PsssWWDWWsF...Fs,ssssssssssssssP",
+  "Psssss,sssF...Fs,sssPssssssssssP",
+  "PsPsssssssFFFFFs,ssssssssssPsssP",
+  "Psssssssssssssss,ssssssssssssssP",
+  "~~~~~~~~~~~~~~~~-~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~-~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~-~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~---~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "warps": [
+  {
+   "x": 0,
+   "y": 7,
+   "to": "route2",
+   "tx": 38,
+   "ty": 8,
+   "facing": "left"
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "to": "salt_healer",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
+  },
+  {
+   "x": 15,
+   "y": 3,
+   "to": "tide_hall",
+   "tx": 6,
+   "ty": 8,
+   "facing": "up"
+  },
+  {
+   "x": 25,
+   "y": 4,
+   "to": "market",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "to": "daycare",
+   "tx": 4,
+   "ty": 6,
+   "facing": "up"
+  }
+ ],
+ "signs": [
+  {
+   "x": 2,
+   "y": 8,
+   "text": [
+    "SALTREACH",
+    "Home of the Tidecallers clan.",
+    "Healer west, market east, clan hall north, daycare south."
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "captain",
+   "sprite": "captain",
+   "x": 17,
+   "y": 18,
+   "facing": "left",
+   "action": "ship",
+   "ship": {
+    "to": "gull_isle",
+    "tx": 3,
+    "ty": 8,
+    "facing": "right",
+    "ask": "Sail to Gull Isle?"
+   },
+   "dialog": [
+    "Ahoy! Captain Brine of the Saltgull.",
+    "Gull Isle sits just past the reef. Odd creatures there come out at night."
+   ]
+  },
+  {
+   "id": "salt_kid",
+   "sprite": "kid",
+   "x": 20,
+   "y": 10,
+   "facing": "left",
+   "dialog": [
+    "Marin's team is all water. My brother lost with only fire creatures!",
+    "Bring creatures that can beat water. Nature and Lightning, I think?"
+   ]
+  },
+  {
+   "id": "dockhand",
+   "sprite": "villager",
+   "x": 14,
+   "y": 14,
+   "facing": "right",
+   "dialog": [
+    "Brookits love Tide Pearls. Give one a pearl and watch what happens.",
+    "The market sells them, if you've the coin."
+   ]
+  }
+ ]
+}

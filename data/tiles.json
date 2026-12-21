@@ -18,7 +18,12 @@
   "counter",
   "bridge",
   "bramble",
-  "shelf"
+  "shelf",
+  "sand",
+  "palm",
+  "rock",
+  "dock",
+  "seagrass"
  ],
  "legend": {
   ".": "grass",
@@ -38,7 +43,12 @@
   "C": "counter",
   "=": "bridge",
   "B": "bramble",
-  "L": "shelf"
+  "L": "shelf",
+  "s": "sand",
+  "P": "palm",
+  "O": "rock",
+  "-": "dock",
+  "k": "seagrass"
  },
  "solid": [
   "tree",
@@ -50,6 +60,49 @@
   "inwall",
   "counter",
   "bramble",
-  "shelf"
- ]
+  "shelf",
+  "palm",
+  "rock"
+ ],
+ "encounter_tiles": [
+  "tallgrass",
+  "seagrass"
+ ],
+ "variants": {
+  "grass": "random",
+  "path": "random",
+  "sand": "random",
+  "tallgrass": "random",
+  "flowers": "random",
+  "tree": "random",
+  "fence": "random",
+  "floor": "random",
+  "water": "shore",
+  "roof": "vertical",
+  "wall": "window",
+  "sign": "ground"
+ },
+ "overlays": {
+  "atlas": "res://assets/tiles/overlays.png",
+  "grass_like": [
+   "grass",
+   "tallgrass",
+   "flowers",
+   "tree",
+   "fence",
+   "bramble"
+  ],
+  "lip_onto": [
+   "path",
+   "sand",
+   "seagrass"
+  ],
+  "shadow_from": [
+   "tree",
+   "wall",
+   "door",
+   "inwall",
+   "shelf"
+  ]
+ }
 }

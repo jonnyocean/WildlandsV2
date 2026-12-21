@@ -46,8 +46,38 @@
    "after": [
     "You carry the Thornweave insignia now. Wear it with care.",
     "The Ashborne clan will call us soft for it. Let them.",
-    "The flooded road to Tidewater will drain by spring."
-   ]
+    "The coast road east of Route 1 leads to Saltreach. Marin of the Tidecallers waits there."
+   ],
+   "leader": {
+    "name": "Rowan",
+    "flag": "beat_rowan",
+    "insignia": "THORNWEAVE INSIGNIA",
+    "trial": {
+     "kind": "tamed",
+     "count": 3
+    },
+    "coins": 200,
+    "team": [
+     [
+      "thornback",
+      6
+     ],
+     [
+      "mossling",
+      7
+     ],
+     [
+      "oakhorn",
+      8
+     ]
+    ],
+    "win": [
+     "...The forest has spoken. You and your team move as one.",
+     "Take this. The Thornweave insignia is yours.",
+     "You received the THORNWEAVE INSIGNIA!",
+     "The rangers will let you take the coast road east to Saltreach now."
+    ]
+   }
   },
   {
    "id": "clan1",

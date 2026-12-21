@@ -2,7 +2,7 @@ extends Node
 ## Everything that goes into a save file.
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const PARTY_MAX := 6
 
 var party: Array = []
@@ -18,6 +18,15 @@ var facing := "down"
 var minutes := 8 * 60      # time of day, 0..1439
 var weather := "clear"     # "clear" or "rain"
 var steps := 0
+var coins := 0
+var items: Dictionary = {}  # item id -> count
+var eggs: Array = []       # egg dictionaries from Breeding.make_egg
+var daycare: Array = []    # up to two creatures left at the Saltreach daycare
+var daycare_steps := 0
+var egg_waiting := false   # the daycare keeper has an egg for you
+var respawn: Dictionary = {}  # last healer used: {"map", "x", "y"}
+
+const EGGS_MAX := 3
 
 
 func reset() -> void:
@@ -34,6 +43,13 @@ func reset() -> void:
 	minutes = 8 * 60
 	weather = "clear"
 	steps = 0
+	coins = 0
+	items = {}
+	eggs = []
+	daycare = []
+	daycare_steps = 0
+	egg_waiting = false
+	respawn = {}
 
 
 func flag(name: String) -> bool:
@@ -86,6 +102,34 @@ func add_creature(c: Creature) -> String:
 	return "box"
 
 
+func item_count(id: String) -> int:
+	return int(items.get(id, 0))
+
+
+func add_item(id: String, n: int = 1) -> void:
+	items[id] = max(0, item_count(id) + n)
+	if items[id] == 0:
+		items.erase(id)
+
+
+## One step of walking: eggs warm up and the daycare looks for an egg.
+## Returns the creatures that hatched this step.
+func tick_breeding(game_data: Node, rng: RandomNumberGenerator) -> Array:
+	var hatched: Array = []
+	for e in eggs.duplicate():
+		e.steps = int(e.steps) - 1
+		if e.steps <= 0:
+			eggs.erase(e)
+			hatched.append(Breeding.hatch(game_data, e, rng))
+	if daycare.size() == 2 and not egg_waiting \
+			and Breeding.incompatible_reason(daycare[0], daycare[1]) == "":
+		daycare_steps += 1
+		if daycare_steps >= Breeding.DAYCARE_STEPS:
+			daycare_steps = 0
+			egg_waiting = true
+	return hatched
+
+
 func heal_party() -> void:
 	for c in party:
 		c.heal_full()
@@ -103,6 +147,9 @@ func to_dict() -> Dictionary:
 		"nets": nets, "flags": flags, "seen": seen, "caught": caught,
 		"caught_count": caught_count, "map": map_id, "x": pos.x, "y": pos.y,
 		"facing": facing, "minutes": minutes, "weather": weather, "steps": steps,
+		"coins": coins, "items": items, "eggs": eggs,
+		"daycare": daycare.map(func(c): return c.to_dict()),
+		"daycare_steps": daycare_steps, "egg_waiting": egg_waiting, "respawn": respawn,
 	}
 
 
@@ -121,6 +168,13 @@ func from_dict(d: Dictionary, game_data: Node) -> void:
 	minutes = int(d.get("minutes", 480))
 	weather = d.get("weather", "clear")
 	steps = int(d.get("steps", 0))
+	coins = int(d.get("coins", 0))
+	items = d.get("items", {})
+	eggs = d.get("eggs", [])
+	daycare = d.get("daycare", []).map(func(x): return Creature.from_dict(game_data, x))
+	daycare_steps = int(d.get("daycare_steps", 0))
+	egg_waiting = bool(d.get("egg_waiting", false))
+	respawn = d.get("respawn", {})
 	# first-playable saves used the Grove clan's flags; they carry over as is
 
 

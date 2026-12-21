@@ -1,0 +1,179 @@
+{
+ "name": "Gull Isle",
+ "outdoor": true,
+ "tiles": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~sssssssssss~~~~~",
+  "~~~~~~~~ssssssPssssOs~~~~~",
+  "~~~~~~ssPs......kkkkkss~~~",
+  "~~~~~sss........kkkkksss~~",
+  "~~~~~ss..\"\"\"\"\"..kkkkk.ss~~",
+  "~~~~sss..\"\"\"\"\"........Pss~",
+  "~-----s..\"\"\"\"\".P......sss~",
+  "~~~~sss..\"\"\"\"\"........sss~",
+  "~~~~~ss..........kkkkkss~~",
+  "~~~~~sss.........kkkkkss~~",
+  "~~~~~~ssss..P....kkkkks~~~",
+  "~~~~~~~~sssssssssssss~~~~~",
+  "~~~~~~~~~~sssssssss~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "warps": [],
+ "secrets": [
+  {
+   "x": 19,
+   "y": 3,
+   "ability": "Earth",
+   "flag": "gull_rock",
+   "open_tile": "s",
+   "item": "tide_pearl",
+   "found": [
+    "%s braces and shoves the boulder aside!",
+    "Something glints in the sand behind it... You found a TIDE PEARL!"
+   ],
+   "hint": [
+    "A heavy boulder half buried in sand.",
+    "A strong Earth creature might be able to move it."
+   ]
+  }
+ ],
+ "encounters": {
+  "rate": 0.1,
+  "day": [
+   {
+    "species": "gullwisp",
+    "min": 9,
+    "max": 12,
+    "weight": 3
+   },
+   {
+    "species": "coralyn",
+    "min": 9,
+    "max": 12,
+    "weight": 2
+   },
+   {
+    "species": "shellby",
+    "min": 9,
+    "max": 12,
+    "weight": 2
+   }
+  ],
+  "night": [
+   {
+    "species": "frostfin",
+    "min": 10,
+    "max": 13,
+    "weight": 3
+   },
+   {
+    "species": "driftjelly",
+    "min": 10,
+    "max": 13,
+    "weight": 2
+   },
+   {
+    "species": "tidewyrm",
+    "min": 14,
+    "max": 16,
+    "weight": 1
+   }
+  ],
+  "rain": [
+   {
+    "species": "coralyn",
+    "min": 10,
+    "max": 13,
+    "weight": 3
+   },
+   {
+    "species": "frostfin",
+    "min": 10,
+    "max": 12,
+    "weight": 1
+   }
+  ]
+ },
+ "roamers": {
+  "count": 5,
+  "day": [
+   {
+    "species": "gullwisp",
+    "min": 9,
+    "max": 12,
+    "weight": 3,
+    "pack": [
+     2,
+     3
+    ]
+   },
+   {
+    "species": "coralyn",
+    "min": 9,
+    "max": 12,
+    "weight": 2
+   }
+  ],
+  "night": [
+   {
+    "species": "frostfin",
+    "min": 10,
+    "max": 13,
+    "weight": 3,
+    "predator_of": [
+     "driftjelly"
+    ]
+   },
+   {
+    "species": "driftjelly",
+    "min": 10,
+    "max": 12,
+    "weight": 2,
+    "pack": [
+     2,
+     2
+    ]
+   }
+  ],
+  "rain": [
+   {
+    "species": "coralyn",
+    "min": 10,
+    "max": 12,
+    "weight": 3
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "captain2",
+   "sprite": "captain",
+   "x": 4,
+   "y": 7,
+   "facing": "down",
+   "action": "ship",
+   "ship": {
+    "to": "saltreach",
+    "tx": 16,
+    "ty": 14,
+    "facing": "up",
+    "ask": "Sail back to Saltreach?"
+   },
+   "dialog": [
+    "The Saltgull is ready whenever you are."
+   ]
+  },
+  {
+   "id": "hermit",
+   "sprite": "elder",
+   "x": 11,
+   "y": 4,
+   "facing": "down",
+   "dialog": [
+    "Few come out this far. On moonlit nights, something huge circles the island.",
+    "The old tales call it a Tidewyrm. Bring plenty of nets."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "name": "Saltwind Coast",
+ "outdoor": true,
+ "tiles": [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T...............TTT....................T",
+  "T..\"\"\"\"\"\"\"\".....TTT.......\"\"\"\"\"\"\"\"\"....T",
+  "T..\"\"\"\"\"\"\"\"...............\"\"\"\"\"\"\"\"\"....T",
+  "T..\"\"\"\"\"\"\"\"...............\"\"\"\"\"\"\"\"\"....T",
+  "T......................................T",
+  "PssssssssOssssPssssssssOsssssPsssssssssP",
+  "PsssssssssssSssssssssssssssssssssssssssP",
+  ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+  "PssssssssssssssssssssssssssssssssssssssP",
+  "PssskkkkkkkksOsssssskkkkkkkkssskkkkkkssP",
+  "PsPskkkkkkkksssPssPskkkkkkkkssskkkkkkPsP",
+  "PssskkkkkkkksssssssskkkkkkkkssskkkkkkssP",
+  "PssssssssssssssssssskkkkkkkkssOssssssssP",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "warps": [
+  {
+   "x": 0,
+   "y": 8,
+   "to": "route1",
+   "tx": 38,
+   "ty": 10,
+   "facing": "left"
+  },
+  {
+   "x": 39,
+   "y": 8,
+   "to": "saltreach",
+   "tx": 1,
+   "ty": 7,
+   "facing": "right"
+  }
+ ],
+ "signs": [
+  {
+   "x": 12,
+   "y": 7,
+   "text": [
+    "SALTWIND COAST",
+    "Saltreach village is east. Mind the tide."
+   ]
+  }
+ ],
+ "encounters": {
+  "rate": 0.09,
+  "day": [
+   {
+    "species": "shellby",
+    "min": 6,
+    "max": 9,
+    "weight": 3
+   },
+   {
+    "species": "saltpup",
+    "min": 6,
+    "max": 9,
+    "weight": 3
+   },
+   {
+    "species": "kelpling",
+    "min": 6,
+    "max": 8,
+    "weight": 3
+   },
+   {
+    "species": "gullwisp",
+    "min": 7,
+    "max": 9,
+    "weight": 2
+   }
+  ],
+  "night": [
+   {
+    "species": "driftjelly",
+    "min": 7,
+    "max": 10,
+    "weight": 3
+   },
+   {
+    "species": "kelpling",
+    "min": 6,
+    "max": 9,
+    "weight": 2
+   },
+   {
+    "species": "shellby",
+    "min": 7,
+    "max": 9,
+    "weight": 2
+   }
+  ],
+  "rain": [
+   {
+    "species": "coralyn",
+    "min": 7,
+    "max": 10,
+    "weight": 3
+   },
+   {
+    "species": "driftjelly",
+    "min": 7,
+    "max": 10,
+    "weight": 2
+   },
+   {
+    "species": "sparkit",
+    "min": 7,
+    "max": 9,
+    "weight": 1
+   }
+  ]
+ },
+ "roamers": {
+  "count": 6,
+  "day": [
+   {
+    "species": "gullwisp",
+    "min": 6,
+    "max": 9,
+    "weight": 3,
+    "pack": [
+     2,
+     3
+    ]
+   },
+   {
+    "species": "saltpup",
+    "min": 6,
+    "max": 9,
+    "weight": 3,
+    "predator_of": [
+     "shellby",
+     "kelpling"
+    ]
+   },
+   {
+    "species": "shellby",
+    "min": 6,
+    "max": 8,
+    "weight": 2
+   },
+   {
+    "species": "featherwisp",
+    "min": 7,
+    "max": 9,
+    "weight": 1
+   }
+  ],
+  "night": [
+   {
+    "species": "driftjelly",
+    "min": 7,
+    "max": 10,
+    "weight": 3,
+    "pack": [
+     2,
+     2
+    ]
+   },
+   {
+    "species": "shellby",
+    "min": 7,
+    "max": 9,
+    "weight": 2
+   }
+  ],
+  "rain": [
+   {
+    "species": "coralyn",
+    "min": 7,
+    "max": 10,
+    "weight": 3
+   },
+   {
+    "species": "gullwisp",
+    "min": 7,
+    "max": 9,
+    "weight": 2,
+    "pack": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "fisher",
+   "sprite": "villager",
+   "x": 22,
+   "y": 7,
+   "facing": "down",
+   "dialog": [
+    "Seagrass along the beach hides all sorts of creatures.",
+    "At night the Driftjellies wash in. Pretty, but they sting a little."
+   ]
+  }
+ ]
+}
